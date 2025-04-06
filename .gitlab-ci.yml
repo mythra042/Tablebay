@@ -1,0 +1,6 @@
+sonarqube:
+    script:
+        - chmod u+x gradlew
+        - ./gradlew sonar -Dsonar.login=$SONAR_TOKEN
+    tags:
+        - java
