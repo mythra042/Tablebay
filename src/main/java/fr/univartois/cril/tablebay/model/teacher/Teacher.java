@@ -13,7 +13,7 @@ public class Teacher {
     private int maxGaps;
     private WeekAvailability availability;
 
-	public Teacher teacher(String name, String surname, String email,String password,int minSlots,int maxTaughtDays,int maxGaps, WeekAvailability availability){
+	public Teacher(String name, String surname, String email,String password,int minSlots,int maxTaughtDays,int maxGaps, WeekAvailability availability){
 		this.name = name;
 		this.surname = surname;
 		this.email = email;
