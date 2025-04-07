@@ -1,5 +1,5 @@
 public class TeachingWeek {
 
-    List<TeachingWeekGroup> groups
+    List<TeachingWeekGroup> groups;
     
 }

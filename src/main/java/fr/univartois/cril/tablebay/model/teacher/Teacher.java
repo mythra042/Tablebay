@@ -13,6 +13,17 @@ public class Teacher {
     private int maxGaps;
     private WeekAvailability availability;
 
+	public Teacher teacher(String name, String surname, String email,String password,int minSlots,int maxTaughtDays,int maxGaps, WeekAvailability availability){
+		this.name = name;
+		this.surname = surname;
+		this.email = email;
+		this.password = password;
+		this.minSlots = minSlots;
+		this.maxTaughtDays = maxTaughtDays;
+		this.maxGaps = maxGaps;
+		this.availability = availability;
+
+	}
     public String getName() {
         return name;
     }
