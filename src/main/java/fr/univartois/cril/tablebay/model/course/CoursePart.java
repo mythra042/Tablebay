@@ -17,4 +17,16 @@ public class CoursePart {
 	
 	private List<Teacher> teachers;
 
+	public List<Teacher> getTeachers() {
+		return teachers;
+	}
+	
+	public void setTeachers(List<Teacher> teachers) {
+		this.teachers = teachers;
+	}
+	
+	public int getSlotDuration() {
+		return slotDuration;
+	}
+
 }

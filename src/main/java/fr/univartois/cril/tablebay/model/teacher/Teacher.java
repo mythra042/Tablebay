@@ -22,7 +22,7 @@ public class Teacher {
 		this.maxTaughtDays = maxTaughtDays;
 		this.maxGaps = maxGaps;
 		this.availability = availability;
-
+        return this;
 	}
     public String getName() {
         return name;
