@@ -6,6 +6,7 @@ import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.slots.Availability;
 import fr.univartois.cril.tablebay.model.slots.DayAvailability;
 import fr.univartois.cril.tablebay.model.slots.WeekAvailability;
+import fr.univartois.cril.tablebay.model.solver.TimeTableSolver;
 
 public class Teacher {
 
@@ -91,9 +92,8 @@ public class Teacher {
     public void setAvailability(WeekAvailability availability) {
         this.availability = availability;
     }
-
     public boolean isAvailableForCourse(CoursePart course, int slotIndex) {
-        int slotsPerDay = 22; 
+        int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY; // Utiliser la même constante que dans TimeTableSolver
         if (slotIndex < 0 || slotIndex >= 7 * slotsPerDay) {
             throw new IllegalArgumentException("Invalid slot index: " + slotIndex);
         }
@@ -101,9 +101,14 @@ public class Teacher {
         DayOfWeek day = DayOfWeek.of((slotIndex / slotsPerDay) + 1);
         int indexInDay = slotIndex % slotsPerDay;
 
+        // Vérifier si l'index est valide pour ce jour
         DayAvailability dayAvailability = availability.get(day);
-        Availability slotAvailability = dayAvailability.getAvailability(indexInDay);
+        if (indexInDay >= dayAvailability.getAvailabilitySize()) {
+            return false;
+        }
 
-        return slotAvailability == Availability.AVAILABLE;
+        Availability slotAvailability = dayAvailability.getAvailability(indexInDay);
+        // Accepter AVAILABLE ou PREFERRED
+        return slotAvailability != Availability.UNAVAILABLE;
     }
 }

@@ -53,6 +53,10 @@ public class DayAvailability {
         }
         return count;
     }
+	public int getAvailabilitySize() {
+		return availability.length;
+	}
+	
 	@Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder();

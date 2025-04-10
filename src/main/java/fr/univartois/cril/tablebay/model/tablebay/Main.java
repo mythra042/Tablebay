@@ -13,45 +13,44 @@ import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        WeekAvailability weekAvailability1 = WeekAvailability.newRegularWeek(21);
-        WeekAvailability weekAvailability2 = WeekAvailability.newRegularWeek(21);
+        int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
+
+        WeekAvailability weekAvailability1 = WeekAvailability.newRegularWeek(slotsPerDay);
+        WeekAvailability weekAvailability2 = WeekAvailability.newRegularWeek(slotsPerDay);
 
         DayAvailability monday1 = weekAvailability1.get(DayOfWeek.MONDAY);
-        monday1.setAvailability(0, Availability.UNAVAILABLE);  // 8h-8h30
-        monday1.setAvailability(1, Availability.UNAVAILABLE);  // 8h30-9h
-        monday1.setAvailability(2, Availability.UNAVAILABLE);  // 9h-9h30
+        monday1.setAllAvailability(Availability.UNAVAILABLE);
+        DayAvailability tuesday = weekAvailability1.get(DayOfWeek.TUESDAY);
+        tuesday.setAllAvailability(Availability.UNAVAILABLE);
+        tuesday.setAllAvailability(Availability.UNAVAILABLE);
+        DayAvailability wednesday = weekAvailability1.get(DayOfWeek.WEDNESDAY);
+        wednesday.setAvailability(0, Availability.UNAVAILABLE);
+        wednesday.setAvailability(1, Availability.UNAVAILABLE);
 
-        DayAvailability tuesday1 = weekAvailability1.get(DayOfWeek.TUESDAY);
-        tuesday1.setAvailability(0, Availability.UNAVAILABLE);  // 8h-8h30
-        tuesday1.setAvailability(1, Availability.AVAILABLE);  // 8h30-9h
+        // Teachers
+        Teacher t1 = new Teacher("Prof1", "Dupont", "prof1@univ.fr", "password", 2, 5, 2, weekAvailability1);
+        Teacher t2 = new Teacher("Prof2", "Martin", "prof2@univ.fr", "password", 2, 5, 2, weekAvailability2);
 
-        Teacher t1 = new Teacher("TEST1", "TEST1", "a", "1234", 3, 5, 2, weekAvailability1);
-
-        DayAvailability monday2 = weekAvailability2.get(DayOfWeek.MONDAY);
-        monday2.setAvailability(0, Availability.UNAVAILABLE);  // 8h-8h30
-        monday2.setAvailability(1, Availability.AVAILABLE);  // 8h30-9h
-
-        DayAvailability wednesday2 = weekAvailability2.get(DayOfWeek.WEDNESDAY);
-        wednesday2.setAvailability(0, Availability.AVAILABLE);  // 8h-8h30
-        wednesday2.setAvailability(1, Availability.AVAILABLE);  // 8h30-9h
-
-        Teacher t2 = new Teacher("TEST2", "TEST2", "aa", "1234", 4, 6, 2, weekAvailability2);
-
+        // CoursePart
         CoursePart cp1 = new CoursePart(CourseType.LECTURE, 2); 
-        CoursePart cp2 = new CoursePart(CourseType.LECTURE, 2); 
+        List<Teacher> teachers1 = new ArrayList<>();
+        teachers1.add(t1);
+        cp1.setTeachers(teachers1);
 
-        List<Teacher> teachers = new ArrayList<>();
-        teachers.add(t1);
-        teachers.add(t2);  
-        
-        cp1.setTeachers(teachers.subList(0, 1));
-        cp2.setTeachers(teachers.subList(1, 2)); 
+        CoursePart cp2 = new CoursePart(CourseType.LECTURE, 2); 
+        List<Teacher> teachers2 = new ArrayList<>();
+        teachers2.add(t2);
+        cp2.setTeachers(teachers2);
 
         List<CoursePart> courses = new ArrayList<>();
         courses.add(cp1);
         courses.add(cp2);
 
-        TimeTableSolver solver = new TimeTableSolver(courses, teachers, 21);
+        List<Teacher> allTeachers = new ArrayList<>();
+        allTeachers.add(t1);
+        allTeachers.add(t2);
+
+        TimeTableSolver solver = new TimeTableSolver(courses, allTeachers, 7 * slotsPerDay);
         solver.solve();
     }
 }
