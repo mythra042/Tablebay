@@ -6,6 +6,7 @@ import org.chocosolver.solver.variables.IntVar;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 
+import java.time.DayOfWeek;
 import java.util.*;
 
 public class TimeTableSolver {
@@ -21,6 +22,26 @@ public class TimeTableSolver {
         this.maxSlotsPerWeek = maxSlotsPerWeek;
     }
 
+// -------------------temp method for a better vizualisation---------------------------------
+        private String getDayName(DayOfWeek day) {
+            switch (day) {
+                case MONDAY: return "Monday";
+                case TUESDAY: return "Tuesday";
+                case WEDNESDAY: return "Wednesday";
+                case THURSDAY: return "Thursday";
+                case FRIDAY: return "Friday";
+                case SATURDAY: return "Saturday";
+                case SUNDAY: return "Sunday";
+                default: return "Jour inconnu";
+            }
+        }
+        private String getTimeString(int timeSlot) {
+            int hour = 8 + (timeSlot / 2);
+            int minute = (timeSlot % 2) * 30;
+            return String.format("%02d:%02d", hour, minute);
+        }
+
+// -------------------------------------------------------------------------
     public void solve() {
         Model model = new Model("test Timetable");
 
@@ -30,7 +51,6 @@ public class TimeTableSolver {
             scheduledMap.put(cp, new ScheduledCoursePart(cp, startTime));
         }
 
-        // Constraint: A Teacher cannot have 2 courses at the same time
         for (Teacher teacher : teachers) {
             List<CoursePart> taughtCourses = new ArrayList<>();
 
@@ -40,7 +60,7 @@ public class TimeTableSolver {
                 }
             }
 
-            // Contrainte de chevauchement des cours
+            // Constraint: A Teacher cannot have 2 courses at the same time
             for (int i = 0; i < taughtCourses.size(); i++) {
                 for (int j = i + 1; j < taughtCourses.size(); j++) {
                     ScheduledCoursePart cp1 = scheduledMap.get(taughtCourses.get(i));
@@ -58,15 +78,18 @@ public class TimeTableSolver {
 
             // Constraint: A Teacher must be available
             for (CoursePart cp : taughtCourses) {
-                for (ScheduledCoursePart scheduledCp : scheduledMap.values()) {
-                    if (scheduledCp.getCoursePart().equals(cp)) {
-                        int startSlot = scheduledCp.getStartTime().getLB();
-                        int endSlot = startSlot + cp.getSlotDuration();
-                        for (int slot = startSlot; slot < endSlot; slot++) {
-                            if (!teacher.isAvailableForCourse(cp, slot)) {
-                                model.arithm(scheduledCp.getStartTime(), "=", slot).post();
-                            }
+                ScheduledCoursePart scheduledCp = scheduledMap.get(cp);
+                for (int startSlot = 0; startSlot <= maxSlotsPerWeek - cp.getSlotDuration(); startSlot++) {
+                    boolean unavailableSlotFound = false;
+                    for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
+                        int slot = startSlot + offset;
+                        if (!teacher.isAvailableForCourse(cp, slot)) {
+                            unavailableSlotFound = true;
+                            break;
                         }
+                    }
+                    if (unavailableSlotFound) {
+                        model.arithm(scheduledCp.getStartTime(), "!=", startSlot).post();
                     }
                 }
             }
@@ -76,20 +99,26 @@ public class TimeTableSolver {
         if (solver.solve()) {
             System.out.println("SAT");
 
-            // temp print the timetable for each Teacher
-            System.out.println("\nEmploi du temps des enseignants :");
             for (Teacher teacher : teachers) {
-                System.out.println("\nEmploi du temps pour " + teacher.getName() +":");
+                System.out.println("\nTimeTable for " + teacher.getName() +":");
                 for (CoursePart course : courses) {
                     if (course.getTeachers().contains(teacher)) {
                         ScheduledCoursePart scheduledCoursePart = scheduledMap.get(course);
                         int startTime = scheduledCoursePart.getStartTime().getValue();
-                        System.out.println(course.toString() + " : " + startTime);
+                        int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
+                        int dayIndex = startTime / slotsPerDay;
+                        int timeSlot = startTime % slotsPerDay;             
+                        DayOfWeek day = DayOfWeek.of(dayIndex + 1);
+                        String dayName = getDayName(day);
+                        String timeString = getTimeString(timeSlot);
+                        
+                        System.out.println(course.toString() + " : " + dayName + " à " + timeString + " (slot " + startTime + ")");
                     }
                 }
             }
         } else {
             System.out.println("UNSAT!");
         }
-    }
+
+}
 }

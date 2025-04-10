@@ -17,9 +17,9 @@ public class Main {
         WeekAvailability weekAvailability2 = WeekAvailability.newRegularWeek(21);
 
         DayAvailability monday1 = weekAvailability1.get(DayOfWeek.MONDAY);
-        monday1.setAvailability(0, Availability.AVAILABLE);  // 8h-8h30
+        monday1.setAvailability(0, Availability.UNAVAILABLE);  // 8h-8h30
         monday1.setAvailability(1, Availability.UNAVAILABLE);  // 8h30-9h
-        monday1.setAvailability(2, Availability.AVAILABLE);  // 9h-9h30
+        monday1.setAvailability(2, Availability.UNAVAILABLE);  // 9h-9h30
 
         DayAvailability tuesday1 = weekAvailability1.get(DayOfWeek.TUESDAY);
         tuesday1.setAvailability(0, Availability.UNAVAILABLE);  // 8h-8h30
