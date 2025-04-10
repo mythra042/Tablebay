@@ -1,5 +1,10 @@
 package fr.univartois.cril.tablebay.model.teacher;
 
+import java.time.DayOfWeek;
+
+import fr.univartois.cril.tablebay.model.course.CoursePart;
+import fr.univartois.cril.tablebay.model.slots.Availability;
+import fr.univartois.cril.tablebay.model.slots.DayAvailability;
 import fr.univartois.cril.tablebay.model.slots.WeekAvailability;
 
 public class Teacher {
@@ -13,7 +18,7 @@ public class Teacher {
     private int maxGaps;
     private WeekAvailability availability;
 
-	public Teacher teacher(String name, String surname, String email,String password,int minSlots,int maxTaughtDays,int maxGaps, WeekAvailability availability){
+    public Teacher(String name, String surname, String email,String password,int minSlots,int maxTaughtDays,int maxGaps, WeekAvailability availability){
 		this.name = name;
 		this.surname = surname;
 		this.email = email;
@@ -22,7 +27,6 @@ public class Teacher {
 		this.maxTaughtDays = maxTaughtDays;
 		this.maxGaps = maxGaps;
 		this.availability = availability;
-        return this;
 	}
     public String getName() {
         return name;
@@ -86,5 +90,20 @@ public class Teacher {
 
     public void setAvailability(WeekAvailability availability) {
         this.availability = availability;
+    }
+
+    public boolean isAvailableForCourse(CoursePart course, int slotIndex) {
+        int slotsPerDay = 22; 
+        if (slotIndex < 0 || slotIndex >= 7 * slotsPerDay) {
+            throw new IllegalArgumentException("Invalid slot index: " + slotIndex);
+        }
+
+        DayOfWeek day = DayOfWeek.of((slotIndex / slotsPerDay) + 1);
+        int indexInDay = slotIndex % slotsPerDay;
+
+        DayAvailability dayAvailability = availability.get(day);
+        Availability slotAvailability = dayAvailability.getAvailability(indexInDay);
+
+        return slotAvailability == Availability.AVAILABLE;
     }
 }

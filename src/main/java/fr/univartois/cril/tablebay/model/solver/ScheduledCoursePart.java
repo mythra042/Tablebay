@@ -12,6 +12,10 @@ public class ScheduledCoursePart {
         this.startTime = startTime;
     }
 
+    public CoursePart getCoursePart() {
+        return this.coursePart;
+    }
+    
     public IntVar getStartTime(){
         return this.startTime;
     }

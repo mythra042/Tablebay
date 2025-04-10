@@ -1,5 +1,6 @@
 package fr.univartois.cril.tablebay.model.course;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import fr.univartois.cril.tablebay.model.room.Room;
@@ -17,6 +18,11 @@ public class CoursePart {
 	
 	private List<Teacher> teachers;
 
+    public CoursePart( CourseType courseType, int duration) {
+        this.type = courseType;
+        this.slotDuration = duration;
+		this.teachers = new ArrayList<>();
+    }
 	public List<Teacher> getTeachers() {
 		return teachers;
 	}
@@ -28,5 +34,9 @@ public class CoursePart {
 	public int getSlotDuration() {
 		return slotDuration;
 	}
-
+	@Override
+	public String toString() {
+		return String.format("CoursePart{type=%s}", type);
+	}
+	
 }

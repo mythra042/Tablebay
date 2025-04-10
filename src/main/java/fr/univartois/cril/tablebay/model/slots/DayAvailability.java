@@ -53,5 +53,13 @@ public class DayAvailability {
         }
         return count;
     }
-	
+	@Override
+	public String toString() {
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < availability.length; i++) {
+			sb.append("Slot " + i + ": " + availability[i] + " ");
+		}
+		return sb.toString();
+	}
+
 }
