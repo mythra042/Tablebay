@@ -34,6 +34,25 @@ public class CoursePart {
 	public int getSlotDuration() {
 		return slotDuration;
 	}
+
+	public List<Room> getCompatibleRooms() {
+		if (compatibleRooms == null) {
+			compatibleRooms = new ArrayList<>();
+		}
+		return compatibleRooms;
+	}
+	
+	public void setCompatibleRooms(List<Room> compatibleRooms) {
+		this.compatibleRooms = compatibleRooms;
+	}
+	
+	public void addCompatibleRoom(Room room) {
+		if (compatibleRooms == null) {
+			compatibleRooms = new ArrayList<>();
+		}
+		compatibleRooms.add(room);
+	}
+
 	@Override
 	public String toString() {
 		return String.format("CoursePart{type=%s}", type);
