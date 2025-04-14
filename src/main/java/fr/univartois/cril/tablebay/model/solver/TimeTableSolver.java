@@ -48,55 +48,87 @@ public class TimeTableSolver {
     public void solve() {
         Model model = new Model("test Timetable");
 
-        Map<CoursePart, ScheduledCoursePart> scheduledMap = new HashMap<>();
+        List<ScheduledCoursePart> allScheduledParts = new ArrayList<>();
+        Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap = new HashMap<>();
+
+        
+        // -------------------Creation of sessions for each Course---------------------------------
         for (CoursePart cp : courses) {
-            IntVar startTime = model.intVar("start_" + cp.toString(), 0, maxSlotsPerWeek - 1);
-            IntVar roomIndex;
-            List<Room> compatibleRooms = cp.getCompatibleRooms();
-            if (compatibleRooms != null && !compatibleRooms.isEmpty()) {
-                int[] roomIndices = new int[compatibleRooms.size()];
-                for (int i = 0; i < compatibleRooms.size(); i++) {
-                    int idx = rooms.indexOf(compatibleRooms.get(i));
-                    if (idx >= 0) {
-                        roomIndices[i] = idx;
+            int nbSessions = cp.getNbSlots();
+            List<ScheduledCoursePart> sessions = new ArrayList<>();
+            
+            for (int i = 0; i < nbSessions; i++) {
+                String sessionId = cp.toString() + "_session" + (i + 1);
+                
+                IntVar startTime = model.intVar("start_" + sessionId, 0, maxSlotsPerWeek - 1);
+                IntVar roomIndex;
+                
+                List<Room> compatibleRooms = cp.getCompatibleRooms();
+                if (compatibleRooms != null && !compatibleRooms.isEmpty()) {
+                    int[] roomIndices = new int[compatibleRooms.size()];
+                    for (int j = 0; j < compatibleRooms.size(); j++) {
+                        int idx = rooms.indexOf(compatibleRooms.get(j));
+                        if (idx >= 0) {
+                            roomIndices[j] = idx;
+                        }
                     }
+                    roomIndex = model.intVar("room_" + sessionId, roomIndices);
+                } else {
+                    roomIndex = model.intVar("room_" + sessionId, 0, rooms.size() - 1);
                 }
-                roomIndex = model.intVar("room_" + cp.toString(), roomIndices);
-            } else {
-                roomIndex = model.intVar("room_" + cp.toString(), 0, rooms.size() - 1);
+                
+                ScheduledCoursePart scheduledPart = new ScheduledCoursePart(cp, startTime, roomIndex);
+                sessions.add(scheduledPart);
+                allScheduledParts.add(scheduledPart);
             }
             
-            scheduledMap.put(cp, new ScheduledCoursePart(cp, startTime, roomIndex));
-        }
+            coursePartsMap.put(cp, sessions);
+            
+            // -------------------------------------------------------------------------
 
-        for (Teacher teacher : teachers) {
-            List<CoursePart> taughtCourses = new ArrayList<>();
-
-            for (CoursePart cp : courses) {
-                if (cp.getTeachers().contains(teacher)) {
-                    taughtCourses.add(cp);
+            // No Overlap between sessions of a same Course
+            for (int i = 0; i < sessions.size(); i++) {
+                for (int j = i + 1; j < sessions.size(); j++) {
+                    ScheduledCoursePart session1 = sessions.get(i);
+                    ScheduledCoursePart session2 = sessions.get(j);
+                    int duration = cp.getSlotDuration();
+                    
+                    model.or(
+                        model.arithm(session1.startTime, ">=", session2.startTime, "+", duration),
+                        model.arithm(session2.startTime, ">=", session1.startTime, "+", duration)
+                    ).post();
                 }
             }
-
-            // Constraint: A Teacher cannot have 2 courses at the same time
-            for (int i = 0; i < taughtCourses.size(); i++) {
-                for (int j = i + 1; j < taughtCourses.size(); j++) {
-                    ScheduledCoursePart cp1 = scheduledMap.get(taughtCourses.get(i));
-                    ScheduledCoursePart cp2 = scheduledMap.get(taughtCourses.get(j));
-
-                    int dur1 = taughtCourses.get(i).getSlotDuration();
-                    int dur2 = taughtCourses.get(j).getSlotDuration();
-
+        }
+        // Constraint: A Teacher cannot have 2 courses at the same time
+        for (Teacher teacher : teachers) {
+            List<ScheduledCoursePart> teacherSessions = new ArrayList<>();
+            
+            for (CoursePart cp : courses) {
+                if (cp.getTeachers().contains(teacher)) {
+                    teacherSessions.addAll(coursePartsMap.get(cp));
+                }
+            }
+            
+            for (int i = 0; i < teacherSessions.size(); i++) {
+                for (int j = i + 1; j < teacherSessions.size(); j++) {
+                    ScheduledCoursePart session1 = teacherSessions.get(i);
+                    ScheduledCoursePart session2 = teacherSessions.get(j);
+                    
+                    int dur1 = session1.coursePart.getSlotDuration();
+                    int dur2 = session2.coursePart.getSlotDuration();
+                    
                     model.or(
-                            model.arithm(cp1.getStartTime(), ">=", cp2.getStartTime(), "+", dur2),
-                            model.arithm(cp2.getStartTime(), ">=", cp1.getStartTime(), "+", dur1)
+                        model.arithm(session1.startTime, ">=", session2.startTime, "+", dur2),
+                        model.arithm(session2.startTime, ">=", session1.startTime, "+", dur1)
                     ).post();
                 }
             }
 
             // Constraint: A Teacher must be available
-            for (CoursePart cp : taughtCourses) {
-                ScheduledCoursePart scheduledCp = scheduledMap.get(cp);
+            for (ScheduledCoursePart scheduledPart : teacherSessions) {
+                CoursePart cp = scheduledPart.coursePart;
+                
                 for (int startSlot = 0; startSlot <= maxSlotsPerWeek - cp.getSlotDuration(); startSlot++) {
                     boolean unavailableSlotFound = false;
                     for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
@@ -107,24 +139,25 @@ public class TimeTableSolver {
                         }
                     }
                     if (unavailableSlotFound) {
-                        model.arithm(scheduledCp.getStartTime(), "!=", startSlot).post();
+                        model.arithm(scheduledPart.startTime, "!=", startSlot).post();
                     }
                 }
             }
         }
         // Constraint: A room cannot be used by 2 courses at the same time
-        for (int i = 0; i < courses.size(); i++) {
-            for (int j = i + 1; j < courses.size(); j++) {
-                CoursePart cp1 = courses.get(i);
-                CoursePart cp2 = courses.get(j);
-                ScheduledCoursePart scp1 = scheduledMap.get(cp1);
-                ScheduledCoursePart scp2 = scheduledMap.get(cp2);
+        for (int i = 0; i < allScheduledParts.size(); i++) {
+            for (int j = i + 1; j < allScheduledParts.size(); j++) {
+                ScheduledCoursePart part1 = allScheduledParts.get(i);
+                ScheduledCoursePart part2 = allScheduledParts.get(j);
+                
+                int dur1 = part1.coursePart.getSlotDuration();
+                int dur2 = part2.coursePart.getSlotDuration();
                 
                 model.ifThen(
-                    model.arithm(scp1.getRoomIndex(), "=", scp2.getRoomIndex()),
+                    model.arithm(part1.roomIndex, "=", part2.roomIndex),
                     model.or(
-                        model.arithm(scp1.getStartTime(), ">=", scp2.getStartTime(), "+", cp2.getSlotDuration()),
-                        model.arithm(scp2.getStartTime(), ">=", scp1.getStartTime(), "+", cp1.getSlotDuration())
+                        model.arithm(part1.startTime, ">=", part2.startTime, "+", dur2),
+                        model.arithm(part2.startTime, ">=", part1.startTime, "+", dur1)
                     )
                 );
             }
@@ -137,22 +170,27 @@ public class TimeTableSolver {
             // Teacher
             for (Teacher teacher : teachers) {
                 System.out.println("\n" + teacher.getName() + "'s timetable:");
+                
                 for (CoursePart course : courses) {
                     if (course.getTeachers().contains(teacher)) {
-                        ScheduledCoursePart scheduledCoursePart = scheduledMap.get(course);
-                        int startTime = scheduledCoursePart.getStartTime().getValue();
-                        int roomIdx = scheduledCoursePart.getRoomIndex().getValue();
-                        Room assignedRoom = rooms.get(roomIdx);
-                        
-                        int slotsPerDay = MAX_SLOT_PER_DAY;
-                        int dayIndex = startTime / slotsPerDay;
-                        int timeSlot = startTime % slotsPerDay;             
-                        DayOfWeek day = DayOfWeek.of(dayIndex + 1);
-                        String dayName = getDayName(day);
-                        String timeString = getTimeString(timeSlot);
-                        
-                        System.out.println(course.toString() + " : " + dayName + "  " + timeString + 
-                                         " (slot " + startTime + ") - Room: " + assignedRoom.getName());
+                        List<ScheduledCoursePart> sessions = coursePartsMap.get(course);
+                        for (int i = 0; i < sessions.size(); i++) {
+                            ScheduledCoursePart session = sessions.get(i);
+                            int startTime = session.startTime.getValue();
+                            int roomIdx = session.roomIndex.getValue();
+                            Room assignedRoom = rooms.get(roomIdx);
+                            
+                            int slotsPerDay = MAX_SLOT_PER_DAY;
+                            int dayIndex = startTime / slotsPerDay;
+                            int timeSlot = startTime % slotsPerDay;             
+                            DayOfWeek day = DayOfWeek.of(dayIndex + 1);
+                            String dayName = getDayName(day);
+                            String timeString = getTimeString(timeSlot);
+                            
+                            System.out.println(course.toString() + " - Session " + (i + 1) + 
+                                            " : " + dayName + "  " + timeString + 
+                                            " (slot " + startTime + ") - Room: " + assignedRoom.getName());
+                        }
                     }
                 }
             }
@@ -161,33 +199,43 @@ public class TimeTableSolver {
             System.out.println("\n--- Timetable by room ---");
             for (Room room : rooms) {
                 System.out.println("\nRoom: " + room.getName());
-                for (Map.Entry<CoursePart, ScheduledCoursePart> entry : scheduledMap.entrySet()) {
-                    CoursePart cp = entry.getKey();
-                    ScheduledCoursePart scp = entry.getValue();
-                    
-                    if (scp.getRoomIndex().getValue() == rooms.indexOf(room)) {
-                        int startTime = scp.getStartTime().getValue();
-                        int slotsPerDay = MAX_SLOT_PER_DAY;
-                        int dayIndex = startTime / slotsPerDay;
-                        int timeSlot = startTime % slotsPerDay;             
-                        DayOfWeek day = DayOfWeek.of(dayIndex + 1);
-                        String dayName = getDayName(day);
-                        String timeString = getTimeString(timeSlot);
-                        
-                        StringBuilder teacherNames = new StringBuilder();
-                        for (int i = 0; i < cp.getTeachers().size(); i++) {
-                            if (i > 0) teacherNames.append(", ");
-                            teacherNames.append(cp.getTeachers().get(i).getName());
-                        }
-                        
-                        System.out.println(cp.toString() + " : " + dayName + " " + timeString + 
-                                         " (slot " + startTime + ") - Teacher: " + teacherNames);
+                
+                List<ScheduledCoursePart> roomSessions = new ArrayList<>();
+                for (ScheduledCoursePart part : allScheduledParts) {
+                    if (part.roomIndex.getValue() == rooms.indexOf(room)) {
+                        roomSessions.add(part);
                     }
+                }
+                
+                roomSessions.sort(Comparator.comparing(part -> part.startTime.getValue()));
+                
+                for (ScheduledCoursePart part : roomSessions) {
+                    CoursePart cp = part.coursePart;
+                    
+                    int startTime = part.startTime.getValue();
+                    int slotsPerDay = MAX_SLOT_PER_DAY;
+                    int dayIndex = startTime / slotsPerDay;
+                    int timeSlot = startTime % slotsPerDay;             
+                    DayOfWeek day = DayOfWeek.of(dayIndex + 1);
+                    String dayName = getDayName(day);
+                    String timeString = getTimeString(timeSlot);
+                    
+                    StringBuilder teacherNames = new StringBuilder();
+                    for (int i = 0; i < cp.getTeachers().size(); i++) {
+                        if (i > 0) teacherNames.append(", ");
+                        teacherNames.append(cp.getTeachers().get(i).getName());
+                    }
+                    
+                    List<ScheduledCoursePart> courseSessions = coursePartsMap.get(cp);
+                    int sessionIndex = courseSessions.indexOf(part) + 1;
+                    
+                    System.out.println(cp.toString() + " - Session " + sessionIndex + 
+                                     " : " + dayName + " " + timeString + 
+                                     " (slot " + startTime + ") - Teacher: " + teacherNames);
                 }
             }
         } else {
             System.out.println("UNSAT!");
         }
-
-}
+    }
 }

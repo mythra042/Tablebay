@@ -18,10 +18,11 @@ public class CoursePart {
 	
 	private List<Teacher> teachers;
 
-    public CoursePart( CourseType courseType, int duration) {
+    public CoursePart( CourseType courseType, int duration,int nbSlots) {
         this.type = courseType;
         this.slotDuration = duration;
 		this.teachers = new ArrayList<>();
+		this.nbSlots=nbSlots;
     }
 	public List<Teacher> getTeachers() {
 		return teachers;
@@ -45,7 +46,18 @@ public class CoursePart {
 	public void setCompatibleRooms(List<Room> compatibleRooms) {
 		this.compatibleRooms = compatibleRooms;
 	}
+
+	public int getNbSlots() {
+		return nbSlots;
+	}
 	
+	public void setNbSlots(int nbSlots) {
+		this.nbSlots = nbSlots;
+	}
+
+	public CourseType getType() {
+		return type;
+	}
 	public void addCompatibleRoom(Room room) {
 		if (compatibleRooms == null) {
 			compatibleRooms = new ArrayList<>();
@@ -53,6 +65,9 @@ public class CoursePart {
 		compatibleRooms.add(room);
 	}
 
+	public boolean courseTypeMatches(CoursePart cp, CourseType type) {
+		return cp.getType() == type;
+	}
 	@Override
 	public String toString() {
 		return String.format("CoursePart{type=%s}", type);
