@@ -43,7 +43,7 @@ public class Main {
         
         CoursePart algLecture = new CoursePart(CourseType.LECTURE, 2, 4);
         algLecture.setTeachers(Arrays.asList(t1));
-        algLecture.setCompatibleRooms(Arrays.asList(r1, r3));
+        algLecture.setCompatibleRooms(Arrays.asList(r1));
         algorithmCourse.setLecture(algLecture);
         
         CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 2, 1);

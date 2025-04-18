@@ -2,7 +2,6 @@ package fr.univartois.cril.tablebay.model.solver;
 
 import org.chocosolver.solver.variables.IntVar;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
-import fr.univartois.cril.tablebay.model.room.Room;
 
 public class ScheduledCoursePart {
     public CoursePart coursePart;
