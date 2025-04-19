@@ -1,20 +1,35 @@
 package fr.univartois.cril.tablebay.model.course;
 
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
+
+@Entity
 public class Course {
+	@Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
 	private String name;
 
 	private int totalHours;
 	
+	@ManyToOne
 	private Teacher responsible;
-	
+
+	@OneToOne(cascade = CascadeType.ALL)
 	private CoursePart lecture;
-	
+
+	@OneToOne(cascade = CascadeType.ALL)
 	private CoursePart tutorial;
-	
+
+	@OneToOne(cascade = CascadeType.ALL)
 	private CoursePart practical;
+
+    // Constructeur par défaut pour JPA
+    public Course() {}
 
     public Course(String name, int totalHours, Teacher responsible) {
         this.name = name;

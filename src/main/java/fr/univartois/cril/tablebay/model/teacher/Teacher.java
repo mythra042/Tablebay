@@ -1,14 +1,20 @@
 package fr.univartois.cril.tablebay.model.teacher;
 
-import java.time.DayOfWeek;
-
 import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.slots.Availability;
 import fr.univartois.cril.tablebay.model.slots.DayAvailability;
 import fr.univartois.cril.tablebay.model.slots.WeekAvailability;
 import fr.univartois.cril.tablebay.model.solver.TimeTableSolver;
+import jakarta.persistence.*;
 
+import java.time.DayOfWeek;
+
+@Entity
 public class Teacher {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     private String name;
     private String surname;
@@ -17,18 +23,30 @@ public class Teacher {
     private int minSlots;
     private int maxTaughtDays;
     private int maxGaps;
+
+    @Transient
     private WeekAvailability availability;
 
-    public Teacher(String name, String surname, String email,String password,int minSlots,int maxTaughtDays,int maxGaps, WeekAvailability availability){
-		this.name = name;
-		this.surname = surname;
-		this.email = email;
-		this.password = password;
-		this.minSlots = minSlots;
-		this.maxTaughtDays = maxTaughtDays;
-		this.maxGaps = maxGaps;
-		this.availability = availability;
-	}
+    public Teacher() {}
+
+    public Teacher(String name, String surname, String email, String password,
+                   int minSlots, int maxTaughtDays, int maxGaps, WeekAvailability availability) {
+        this.name = name;
+        this.surname = surname;
+        this.email = email;
+        this.password = password;
+        this.minSlots = minSlots;
+        this.maxTaughtDays = maxTaughtDays;
+        this.maxGaps = maxGaps;
+        this.availability = availability;
+    }
+
+    // Getters and Setters
+
+    public Long getId() {
+        return id;
+    }
+
     public String getName() {
         return name;
     }
@@ -59,6 +77,10 @@ public class Teacher {
 
     public WeekAvailability getAvailability() {
         return availability;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public void setName(String name) {
@@ -92,8 +114,9 @@ public class Teacher {
     public void setAvailability(WeekAvailability availability) {
         this.availability = availability;
     }
+
     public boolean isAvailableForCourse(CoursePart course, int slotIndex) {
-        int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY; // Utiliser la même constante que dans TimeTableSolver
+        int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
         if (slotIndex < 0 || slotIndex >= 7 * slotsPerDay) {
             throw new IllegalArgumentException("Invalid slot index: " + slotIndex);
         }
@@ -101,14 +124,12 @@ public class Teacher {
         DayOfWeek day = DayOfWeek.of((slotIndex / slotsPerDay) + 1);
         int indexInDay = slotIndex % slotsPerDay;
 
-        // Vérifier si l'index est valide pour ce jour
         DayAvailability dayAvailability = availability.get(day);
         if (indexInDay >= dayAvailability.getAvailabilitySize()) {
             return false;
         }
 
         Availability slotAvailability = dayAvailability.getAvailability(indexInDay);
-        // Accepter AVAILABLE ou PREFERRED
         return slotAvailability != Availability.UNAVAILABLE;
     }
 }

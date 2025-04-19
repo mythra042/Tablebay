@@ -1,76 +1,100 @@
 package fr.univartois.cril.tablebay.model.course;
 
+import fr.univartois.cril.tablebay.model.room.Room;
+import fr.univartois.cril.tablebay.model.teacher.Teacher;
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
-import fr.univartois.cril.tablebay.model.room.Room;
-import fr.univartois.cril.tablebay.model.teacher.Teacher;
-
+@Entity
 public class CoursePart {
-	
-	private CourseType type;
-	
-	private int slotDuration;
-	
-	private int nbSlots;
-	
-	private List<Room> compatibleRooms;
-	
-	private List<Teacher> teachers;
 
-    public CoursePart( CourseType courseType, int duration,int nbSlots) {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    private CourseType type;
+
+    private int slotDuration;
+
+    private int nbSlots;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "course_part_room",
+        joinColumns = @JoinColumn(name = "course_part_id"),
+        inverseJoinColumns = @JoinColumn(name = "room_id")
+    )
+    private List<Room> compatibleRooms = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "course_part_teacher",
+        joinColumns = @JoinColumn(name = "course_part_id"),
+        inverseJoinColumns = @JoinColumn(name = "teacher_id")
+    )
+    private List<Teacher> teachers = new ArrayList<>();
+
+    public CoursePart() {}
+
+    public CoursePart(CourseType courseType, int duration, int nbSlots) {
         this.type = courseType;
         this.slotDuration = duration;
-		this.teachers = new ArrayList<>();
-		this.nbSlots=nbSlots;
+        this.nbSlots = nbSlots;
     }
-	public List<Teacher> getTeachers() {
-		return teachers;
-	}
-	
-	public void setTeachers(List<Teacher> teachers) {
-		this.teachers = teachers;
-	}
-	
-	public int getSlotDuration() {
-		return slotDuration;
-	}
 
-	public List<Room> getCompatibleRooms() {
-		if (compatibleRooms == null) {
-			compatibleRooms = new ArrayList<>();
-		}
-		return compatibleRooms;
-	}
-	
-	public void setCompatibleRooms(List<Room> compatibleRooms) {
-		this.compatibleRooms = compatibleRooms;
-	}
+    public Long getId() {
+        return id;
+    }
 
-	public int getNbSlots() {
-		return nbSlots;
-	}
-	
-	public void setNbSlots(int nbSlots) {
-		this.nbSlots = nbSlots;
-	}
+    public CourseType getType() {
+        return type;
+    }
 
-	public CourseType getType() {
-		return type;
-	}
-	public void addCompatibleRoom(Room room) {
-		if (compatibleRooms == null) {
-			compatibleRooms = new ArrayList<>();
-		}
-		compatibleRooms.add(room);
-	}
+    public void setType(CourseType type) {
+        this.type = type;
+    }
 
-	public boolean courseTypeMatches(CoursePart cp, CourseType type) {
-		return cp.getType() == type;
-	}
-	@Override
-	public String toString() {
-		return String.format("CoursePart{type=%s}", type);
-	}
-	
+    public int getSlotDuration() {
+        return slotDuration;
+    }
+
+    public void setSlotDuration(int slotDuration) {
+        this.slotDuration = slotDuration;
+    }
+
+    public int getNbSlots() {
+        return nbSlots;
+    }
+
+    public void setNbSlots(int nbSlots) {
+        this.nbSlots = nbSlots;
+    }
+
+    public List<Room> getCompatibleRooms() {
+        return compatibleRooms;
+    }
+
+    public void setCompatibleRooms(List<Room> compatibleRooms) {
+        this.compatibleRooms = compatibleRooms;
+    }
+
+    public void addCompatibleRoom(Room room) {
+        this.compatibleRooms.add(room);
+    }
+
+    public List<Teacher> getTeachers() {
+        return teachers;
+    }
+
+    public void setTeachers(List<Teacher> teachers) {
+        this.teachers = teachers;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("CoursePart{type=%s}", type);
+    }
 }
