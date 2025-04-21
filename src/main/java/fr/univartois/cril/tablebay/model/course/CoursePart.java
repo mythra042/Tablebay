@@ -37,6 +37,9 @@ public class CoursePart {
     )
     private List<Teacher> teachers = new ArrayList<>();
 
+    @ManyToOne
+    private Course course;    
+
     public CoursePart() {}
 
     public CoursePart(CourseType courseType, int duration, int nbSlots) {
@@ -97,4 +100,13 @@ public class CoursePart {
     public String toString() {
         return String.format("CoursePart{type=%s}", type);
     }
+
+    public Course getCourse() {
+        return course;
+    }
+    
+    public void setCourse(Course course) {
+        this.course = course;
+    }
+    
 }
