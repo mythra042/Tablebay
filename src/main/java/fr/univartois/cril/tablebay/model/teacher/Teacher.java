@@ -30,14 +30,13 @@ public class Teacher {
     public Teacher() {}
 
     public Teacher(String name, String surname, String email, String password,
-                   int minSlots, int maxTaughtDays, int maxGaps, WeekAvailability availability) {
+                   int minSlots, int maxTaughtDays, WeekAvailability availability) {
         this.name = name;
         this.surname = surname;
         this.email = email;
         this.password = password;
         this.minSlots = minSlots;
         this.maxTaughtDays = maxTaughtDays;
-        this.maxGaps = maxGaps;
         this.availability = availability;
     }
 
@@ -115,7 +114,7 @@ public class Teacher {
         this.availability = availability;
     }
 
-    public boolean isAvailableForCourse(CoursePart course, int slotIndex) {
+    public boolean isAvailableForCourse(int slotIndex) {
         int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
         if (slotIndex < 0 || slotIndex >= 7 * slotsPerDay) {
             throw new IllegalArgumentException("Invalid slot index: " + slotIndex);

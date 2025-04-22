@@ -16,7 +16,7 @@ public class TimeTableSolver {
     private final List<Teacher> teachers;
     private final List<Room> rooms;
     private final int maxSlotsPerWeek;
-    public final static int MAX_SLOT_PER_DAY = 21;
+    public static final int MAX_SLOT_PER_DAY = 21;
 
     private Model model;
     private List<ScheduledCoursePart> allScheduledParts;
@@ -157,7 +157,7 @@ public class TimeTableSolver {
 
     private boolean isTeacherAvailableForSlot(Teacher t, CoursePart cp, int startSlot) {
         for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
-            if (!t.isAvailableForCourse(cp, startSlot + offset)) return false;
+            if (!t.isAvailableForCourse( startSlot + offset)) return false;
         }
         return true;
     }
@@ -239,10 +239,10 @@ public class TimeTableSolver {
             int slot = part.getStartTime().getValue();
             String time = getTimeString(slot % MAX_SLOT_PER_DAY);
             String day = getDayName(DayOfWeek.of(slot / MAX_SLOT_PER_DAY + 1));
-            String teachers = String.join(", ", cp.getTeachers().stream().map(Teacher::getName).toList());
+            String teachers2 = String.join(", ", cp.getTeachers().stream().map(Teacher::getName).toList());
             int sessionIndex = coursePartsMap.get(cp).indexOf(part) + 1;
 
-            System.out.println(cp + " - Session " + sessionIndex + " : " + day + " " + time + " - Teachers: " + teachers);
+            System.out.println(cp + " - Session " + sessionIndex + " : " + day + " " + time + " - Teachers: " + teachers2);
         }
     }
 
