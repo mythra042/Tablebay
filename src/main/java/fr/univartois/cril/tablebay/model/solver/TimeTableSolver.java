@@ -3,6 +3,7 @@ package fr.univartois.cril.tablebay.model.solver;
 import org.chocosolver.solver.Model;
 import org.chocosolver.solver.Solver;
 import org.chocosolver.solver.variables.IntVar;
+import org.chocosolver.solver.variables.Task;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 import fr.univartois.cril.tablebay.model.room.Room;
@@ -99,35 +100,35 @@ public class TimeTableSolver {
     private void courseNoOverlap() {
         for (CoursePart cp : courses) {
             List<ScheduledCoursePart> sessions = coursePartsMap.get(cp);
+            Task[] tasks = new Task[sessions.size()];
+            IntVar[] heights = new IntVar[sessions.size()];
+
             for (int i = 0; i < sessions.size(); i++) {
-                for (int j = i + 1; j < sessions.size(); j++) {
-                    ScheduledCoursePart s1 = sessions.get(i);
-                    ScheduledCoursePart s2 = sessions.get(j);
-                    int dur = cp.getSlotDuration();
-                    model.or(
-                        model.arithm(s1.getStartTime(), ">=", s2.getStartTime(), "+", dur),
-                        model.arithm(s2.getStartTime(), ">=", s1.getStartTime(), "+", dur)
-                    ).post();
-                }
+                IntVar start = sessions.get(i).getStartTime();
+                int duration = cp.getSlotDuration();
+                tasks[i] = model.taskVar(start, duration);
+                heights[i] = model.intVar(1);
             }
+            
+            IntVar capacity = model.intVar(1);
+            model.cumulative(tasks, heights, capacity, true).post();
         }
     }
 
     private void teacherNoOverlap() {
         for (Teacher teacher : teachers) {
             List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher);
+            Task[] tasks = new Task[sessions.size()];
+            IntVar[] heights = new IntVar[sessions.size()];
             for (int i = 0; i < sessions.size(); i++) {
-                for (int j = i + 1; j < sessions.size(); j++) {
-                    ScheduledCoursePart s1 = sessions.get(i);
-                    ScheduledCoursePart s2 = sessions.get(j);
-                    int dur1 = s1.getCoursePart().getSlotDuration();
-                    int dur2 = s2.getCoursePart().getSlotDuration();
-                    model.or(
-                        model.arithm(s1.getStartTime(), ">=", s2.getStartTime(), "+", dur2),
-                        model.arithm(s2.getStartTime(), ">=", s1.getStartTime(), "+", dur1)
-                    ).post();
-                }
+                ScheduledCoursePart session = sessions.get(i);
+                int duration = session.getCoursePart().getSlotDuration();
+                tasks[i] = model.taskVar(session.getStartTime(), duration);
+                
+                heights[i] = model.intVar(1);
             }
+            IntVar capacity = model.intVar(1);
+            model.cumulative(tasks, heights, capacity, true).post();
         }
     }
 
