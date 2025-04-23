@@ -20,16 +20,30 @@ public class Main {
         int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
 
         WeekAvailability weekAvailability1 = WeekAvailability.newRegularWeek(slotsPerDay);
+        weekAvailability1.setWeekendsUnavailable();
         WeekAvailability weekAvailability2 = WeekAvailability.newRegularWeek(slotsPerDay);
+        weekAvailability2.setWeekendsUnavailable();
 
-        DayAvailability monday1 = weekAvailability1.get(DayOfWeek.MONDAY);
-        monday1.setAllAvailability(Availability.UNAVAILABLE);
+        DayAvailability monday = weekAvailability1.get(DayOfWeek.MONDAY);
+        monday.setAllAvailability(Availability.UNAVAILABLE);
         DayAvailability tuesday = weekAvailability1.get(DayOfWeek.TUESDAY);
         tuesday.setAllAvailability(Availability.UNAVAILABLE);
         DayAvailability wednesday = weekAvailability1.get(DayOfWeek.WEDNESDAY);
         wednesday.setAvailability(0, Availability.UNAVAILABLE);
         wednesday.setAvailability(1, Availability.UNAVAILABLE);
 
+        WeekAvailability lectureAvailability = WeekAvailability.newRegularWeek(slotsPerDay);
+        for (DayOfWeek day : DayOfWeek.values()) {
+            DayAvailability dayAvail = lectureAvailability.get(day);
+            for (int i = 16; i < slotsPerDay; i++) {
+                dayAvail.setAvailability(i, Availability.UNAVAILABLE);
+            }
+        }
+        lectureAvailability.setWeekendsUnavailable();
+        lectureAvailability.get(DayOfWeek.MONDAY).setAllAvailability(Availability.UNAVAILABLE);
+    
+        WeekAvailability practicalAvailability = WeekAvailability.newRegularWeek(slotsPerDay);
+        practicalAvailability.setWeekendsUnavailable();
         Teacher t1 = new Teacher("Prof1", "Dupont", "a", "password", 2, 5,  weekAvailability1);
         Teacher t2 = new Teacher("Prof2", "Martin", "aa", "password", 2, 5, weekAvailability2);
 
@@ -44,6 +58,7 @@ public class Main {
         CoursePart algLecture = new CoursePart(CourseType.LECTURE, 2, 4);
         algLecture.setTeacher(t1);
         algLecture.setCompatibleRooms(Arrays.asList(r1));
+        algLecture.setAvailability(lectureAvailability);
         algorithmCourse.setLecture(algLecture);
         
         CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 2, 1);
@@ -54,11 +69,13 @@ public class Main {
         CoursePart bddLecture = new CoursePart(CourseType.LECTURE, 2, 10);
         bddLecture.setTeacher(t2);
         bddLecture.setCompatibleRooms(Arrays.asList(r3));
+        bddLecture.setAvailability(lectureAvailability);
         databaseCourse.setLecture(bddLecture);
         
         CoursePart bddPractical = new CoursePart(CourseType.PRACTICAL, 3, 15);
         bddPractical.setTeacher(t1);
         bddPractical.setCompatibleRooms(Arrays.asList(r2));
+        bddPractical.setAvailability(practicalAvailability);
         databaseCourse.setPractical(bddPractical);
         
         List<CoursePart> allCourseParts = new ArrayList<>();

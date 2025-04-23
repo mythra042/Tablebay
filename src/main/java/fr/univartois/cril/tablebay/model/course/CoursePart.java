@@ -1,11 +1,14 @@
 package fr.univartois.cril.tablebay.model.course;
 
 import fr.univartois.cril.tablebay.model.room.Room;
+import fr.univartois.cril.tablebay.model.slots.WeekAvailability;
+import fr.univartois.cril.tablebay.model.slots.Availability;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.DayOfWeek;
 
 @Entity
 public class CoursePart {
@@ -35,6 +38,7 @@ public class CoursePart {
 
     @ManyToOne
     private Course course;
+    private WeekAvailability availability;
 
     public CoursePart() {}
 
@@ -100,6 +104,35 @@ public class CoursePart {
         this.course = course;
     }
 
+    public WeekAvailability getAvailability() {
+            return availability;
+        }
+    
+    public void setAvailability(WeekAvailability availability) {
+        this.availability = availability;
+    }
+    
+     // TODO : use only one method for Teacher and CoursePart
+    public boolean isAvailableForSlot(int slotIndex, int slotsPerDay) {
+        if (availability == null) {
+            return true;
+        }
+        
+        if (slotIndex < 0 || slotIndex >= 7 * slotsPerDay) {
+            throw new IllegalArgumentException("Invalid slot index: " + slotIndex);
+        }
+
+        DayOfWeek day = DayOfWeek.of((slotIndex / slotsPerDay) + 1);
+        int indexInDay = slotIndex % slotsPerDay;
+
+        var dayAvailability = availability.get(day);
+        if (indexInDay >= dayAvailability.getAvailabilitySize()) {
+            return false;
+        }
+
+        var slotAvailability = dayAvailability.getAvailability(indexInDay);
+        return slotAvailability != Availability.UNAVAILABLE;
+    }
     @Override
     public String toString() {
         return String.format("CoursePart{type=%s}", type);

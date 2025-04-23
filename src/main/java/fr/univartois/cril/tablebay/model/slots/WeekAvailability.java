@@ -44,5 +44,8 @@ public class WeekAvailability {
 		}
 		return count;
 	}
-
+	public void setWeekendsUnavailable() {
+        get(DayOfWeek.SATURDAY).setAllAvailability(Availability.UNAVAILABLE);
+        get(DayOfWeek.SUNDAY).setAllAvailability(Availability.UNAVAILABLE);
+    }
 }

@@ -76,15 +76,25 @@ public class TimeTableSolver {
                 List<Integer> validStartSlots = new ArrayList<>();
                 for (int slot = 0; slot <= maxSlotsPerWeek - cp.getSlotDuration(); slot++) {
                     boolean available = true;
+                    
+                    // loop over all slot belonging to the Course
                     for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
                         int currentSlot = slot + offset;
-                        // Check single teacher availability
+                        
+                        // Teacher availability 
                         Teacher teacher = cp.getTeacher();
                         if (teacher != null && !teacher.isAvailableForCourse(currentSlot)) {
                             available = false;
                             break;
                         }
+                        
+                        // CoursePart Availability
+                        if (!cp.isAvailableForSlot(currentSlot, MAX_SLOT_PER_DAY)) {
+                            available = false;
+                            break;
+                        }
                     }
+                    
                     if (available) validStartSlots.add(slot);
                 }
     
