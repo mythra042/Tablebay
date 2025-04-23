@@ -53,7 +53,7 @@ public class TimeTableSolver {
         initializeModel();
         createScheduledCourseParts();
         courseNoOverlap();
-        teacherAvailability();
+        //teacherAvailability();
         teacherNoOverlap();
         roomsNoOverlap();
         solveAndDisplayResults();
@@ -65,25 +65,65 @@ public class TimeTableSolver {
         coursePartsMap = new HashMap<>();
     }
 
+    // Old method when Teacher's availability where done in constraint
+    // private void createScheduledCourseParts() {
+    //     for (CoursePart cp : courses) {
+    //         int nbSessions = cp.getNbSlots();
+    //         List<ScheduledCoursePart> sessions = new ArrayList<>();
+
+    //         for (int i = 0; i < nbSessions; i++) {
+    //             String sessionId = cp.toString() + "_session" + (i + 1);
+    //             IntVar startTime = model.intVar("start_" + sessionId, 0, maxSlotsPerWeek - 1);
+    //             IntVar roomIndex = createRoomIndexVariable(cp, sessionId);
+
+    //             ScheduledCoursePart scheduledPart = new ScheduledCoursePart(cp, startTime, roomIndex);
+    //             sessions.add(scheduledPart);
+    //             allScheduledParts.add(scheduledPart);
+    //         }
+
+    //         coursePartsMap.put(cp, sessions);
+    //     }
+    // }
+
     private void createScheduledCourseParts() {
         for (CoursePart cp : courses) {
             int nbSessions = cp.getNbSlots();
             List<ScheduledCoursePart> sessions = new ArrayList<>();
-
+    
             for (int i = 0; i < nbSessions; i++) {
                 String sessionId = cp.toString() + "_session" + (i + 1);
-                IntVar startTime = model.intVar("start_" + sessionId, 0, maxSlotsPerWeek - 1);
-                IntVar roomIndex = createRoomIndexVariable(cp, sessionId);
-
-                ScheduledCoursePart scheduledPart = new ScheduledCoursePart(cp, startTime, roomIndex);
-                sessions.add(scheduledPart);
-                allScheduledParts.add(scheduledPart);
+    
+                List<Integer> validStartSlots = new ArrayList<>();
+                for (int slot = 0; slot <= maxSlotsPerWeek - cp.getSlotDuration(); slot++) {
+                    boolean available = true;
+                    for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
+                        int currentSlot = slot + offset;
+                        for (Teacher teacher : cp.getTeachers()) {
+                            if (!teacher.isAvailableForCourse(currentSlot)) {
+                                available = false;
+                                break;
+                            }
+                        }
+                        if (!available) break;
+                    }
+                    if (available) validStartSlots.add(slot);
+                }
+    
+                if (!validStartSlots.isEmpty()) {
+                    int[] domain = validStartSlots.stream().mapToInt(Integer::intValue).toArray();
+                    IntVar startTime = model.intVar("start_" + sessionId, domain);
+                    IntVar roomIndex = createRoomIndexVariable(cp, sessionId);
+        
+                    ScheduledCoursePart scheduledPart = new ScheduledCoursePart(cp, startTime, roomIndex);
+                    sessions.add(scheduledPart);
+                    allScheduledParts.add(scheduledPart);
+                }
             }
-
+    
             coursePartsMap.put(cp, sessions);
         }
     }
-
+    
     private IntVar createRoomIndexVariable(CoursePart cp, String sessionId) {
         List<Room> compatibleRooms = cp.getCompatibleRooms();
         if (compatibleRooms != null && !compatibleRooms.isEmpty()) {
