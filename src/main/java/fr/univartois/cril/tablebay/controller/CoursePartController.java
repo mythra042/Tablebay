@@ -32,7 +32,6 @@ public class CoursePartController {
         return coursePartRepository.findAll();
     }
 
-    // 🔍 Obtenir les salles compatibles d'un CoursePart
     @GetMapping("/{id}/rooms")
     public ResponseEntity<List<Room>> getCompatibleRooms(@PathVariable Long id) {
         return coursePartRepository.findById(id)
@@ -40,7 +39,6 @@ public class CoursePartController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // ✍️ Mettre à jour les salles compatibles d'un CoursePart
     @PutMapping("/{id}/rooms")
     public ResponseEntity<Void> updateCompatibleRooms(@PathVariable Long id, @RequestBody List<Long> roomIds) {
         Optional<CoursePart> optionalCp = coursePartRepository.findById(id);
