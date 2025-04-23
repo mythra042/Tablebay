@@ -79,7 +79,7 @@ public class TimeTableSolver {
                     for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
                         int currentSlot = slot + offset;
                         // Check single teacher availability
-                        Teacher teacher = cp.getTeachers();
+                        Teacher teacher = cp.getTeacher();
                         if (teacher != null && !teacher.isAvailableForCourse(currentSlot)) {
                             available = false;
                             break;
@@ -155,7 +155,7 @@ public class TimeTableSolver {
     private List<ScheduledCoursePart> getSessionsForTeacher(Teacher teacher) {
         List<ScheduledCoursePart> result = new ArrayList<>();
         for (CoursePart cp : courses) {
-            if (cp.getTeachers() != null && cp.getTeachers().equals(teacher)) {
+            if (cp.getTeacher() != null && cp.getTeacher().equals(teacher)) {
                 result.addAll(coursePartsMap.get(cp));
             }
         }
@@ -216,7 +216,7 @@ public class TimeTableSolver {
         for (Teacher teacher : teachers) {
             System.out.println("\n" + teacher.getName() + "'s timetable:");
             for (CoursePart course : courses) {
-                if (course.getTeachers() != null && course.getTeachers().equals(teacher)) {
+                if (course.getTeacher() != null && course.getTeacher().equals(teacher)) {
                     displaySessionsForTeacher(course, coursePartsMap.get(course));
                 }
             }
@@ -260,7 +260,7 @@ public class TimeTableSolver {
             int slot = part.getStartTime().getValue();
             String time = getTimeString(slot % MAX_SLOT_PER_DAY);
             String day = getDayName(DayOfWeek.of(slot / MAX_SLOT_PER_DAY + 1));
-            String teacherName = cp.getTeachers() != null ? cp.getTeachers().getName() : "No teacher assigned";
+            String teacherName = cp.getTeacher() != null ? cp.getTeacher().getName() : "No teacher assigned";
             int sessionIndex = coursePartsMap.get(cp).indexOf(part) + 1;
 
             System.out.println(cp + " - Session " + sessionIndex + " : " + day + " " + time + " - Teacher: " + teacherName);

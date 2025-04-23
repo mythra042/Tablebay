@@ -29,16 +29,12 @@ public class CoursePart {
     )
     private List<Room> compatibleRooms = new ArrayList<>();
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-        name = "course_part_teacher",
-        joinColumns = @JoinColumn(name = "course_part_id"),
-        inverseJoinColumns = @JoinColumn(name = "teacher_id")
-    )
-    private Teacher teachers;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "teacher_id")
+    private Teacher teacher;
 
     @ManyToOne
-    private Course course;    
+    private Course course;
 
     public CoursePart() {}
 
@@ -88,25 +84,24 @@ public class CoursePart {
         this.compatibleRooms.add(room);
     }
 
-    public Teacher getTeachers() {
-        return teachers;
+    public Teacher getTeacher() {
+        return teacher;
     }
 
-    public void setTeachers(Teacher teachers) {
-        this.teachers = teachers;
+    public void setTeacher(Teacher teacher) {
+        this.teacher = teacher;
+    }
+
+    public Course getCourse() {
+        return course;
+    }
+
+    public void setCourse(Course course) {
+        this.course = course;
     }
 
     @Override
     public String toString() {
         return String.format("CoursePart{type=%s}", type);
     }
-
-    public Course getCourse() {
-        return course;
-    }
-    
-    public void setCourse(Course course) {
-        this.course = course;
-    }
-    
 }

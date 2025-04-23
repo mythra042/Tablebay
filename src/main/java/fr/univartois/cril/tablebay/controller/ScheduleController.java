@@ -51,7 +51,7 @@ public class ScheduleController {
             CoursePart cp = part.getCoursePart();
             String courseName = cp.getCourse() != null ? cp.getCourse().getName() : "Unknown";
             String type = cp.getType().name();
-            String teacher = cp.getTeachers() != null ? cp.getTeachers().getName() : "?";
+            String teacher = cp.getTeacher() != null ? cp.getTeacher().getName() : "?";
             String room = rooms.get(part.getRoomIndex().getValue()).getName();
             int slot = part.getStartTime().getValue();
             int dayIndex = slot / TimeTableSolver.MAX_SLOT_PER_DAY;
