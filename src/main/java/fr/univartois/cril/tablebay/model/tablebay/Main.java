@@ -42,22 +42,22 @@ public class Main {
         Course databaseCourse = new Course("Base de Données",  30, t2);
         
         CoursePart algLecture = new CoursePart(CourseType.LECTURE, 2, 4);
-        algLecture.setTeachers(Arrays.asList(t1));
+        algLecture.setTeachers(t1);
         algLecture.setCompatibleRooms(Arrays.asList(r1));
         algorithmCourse.setLecture(algLecture);
         
         CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 2, 1);
-        algTutorial.setTeachers(Arrays.asList(t1));
+        algTutorial.setTeachers(t1);
         algTutorial.setCompatibleRooms(Arrays.asList(r1)); 
         algorithmCourse.setTutorial(algTutorial);
         
         CoursePart bddLecture = new CoursePart(CourseType.LECTURE, 2, 10);
-        bddLecture.setTeachers(Arrays.asList(t2));
+        bddLecture.setTeachers(t2);
         bddLecture.setCompatibleRooms(Arrays.asList(r3));
         databaseCourse.setLecture(bddLecture);
         
         CoursePart bddPractical = new CoursePart(CourseType.PRACTICAL, 3, 15);
-        bddPractical.setTeachers(Arrays.asList(t2));
+        bddPractical.setTeachers(t1);
         bddPractical.setCompatibleRooms(Arrays.asList(r2));
         databaseCourse.setPractical(bddPractical);
         

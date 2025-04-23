@@ -35,7 +35,7 @@ public class CoursePart {
         joinColumns = @JoinColumn(name = "course_part_id"),
         inverseJoinColumns = @JoinColumn(name = "teacher_id")
     )
-    private List<Teacher> teachers = new ArrayList<>();
+    private Teacher teachers;
 
     @ManyToOne
     private Course course;    
@@ -88,11 +88,11 @@ public class CoursePart {
         this.compatibleRooms.add(room);
     }
 
-    public List<Teacher> getTeachers() {
+    public Teacher getTeachers() {
         return teachers;
     }
 
-    public void setTeachers(List<Teacher> teachers) {
+    public void setTeachers(Teacher teachers) {
         this.teachers = teachers;
     }
 

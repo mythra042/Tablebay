@@ -65,26 +65,6 @@ public class TimeTableSolver {
         coursePartsMap = new HashMap<>();
     }
 
-    // Old method when Teacher's availability where done in constraint
-    // private void createScheduledCourseParts() {
-    //     for (CoursePart cp : courses) {
-    //         int nbSessions = cp.getNbSlots();
-    //         List<ScheduledCoursePart> sessions = new ArrayList<>();
-
-    //         for (int i = 0; i < nbSessions; i++) {
-    //             String sessionId = cp.toString() + "_session" + (i + 1);
-    //             IntVar startTime = model.intVar("start_" + sessionId, 0, maxSlotsPerWeek - 1);
-    //             IntVar roomIndex = createRoomIndexVariable(cp, sessionId);
-
-    //             ScheduledCoursePart scheduledPart = new ScheduledCoursePart(cp, startTime, roomIndex);
-    //             sessions.add(scheduledPart);
-    //             allScheduledParts.add(scheduledPart);
-    //         }
-
-    //         coursePartsMap.put(cp, sessions);
-    //     }
-    // }
-
     private void createScheduledCourseParts() {
         for (CoursePart cp : courses) {
             int nbSessions = cp.getNbSlots();
@@ -98,13 +78,12 @@ public class TimeTableSolver {
                     boolean available = true;
                     for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
                         int currentSlot = slot + offset;
-                        for (Teacher teacher : cp.getTeachers()) {
-                            if (!teacher.isAvailableForCourse(currentSlot)) {
-                                available = false;
-                                break;
-                            }
+                        // Check single teacher availability
+                        Teacher teacher = cp.getTeachers();
+                        if (teacher != null && !teacher.isAvailableForCourse(currentSlot)) {
+                            available = false;
+                            break;
                         }
-                        if (!available) break;
                     }
                     if (available) validStartSlots.add(slot);
                 }
@@ -158,13 +137,14 @@ public class TimeTableSolver {
     private void teacherNoOverlap() {
         for (Teacher teacher : teachers) {
             List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher);
+            if (sessions.isEmpty()) continue;
+            
             Task[] tasks = new Task[sessions.size()];
             IntVar[] heights = new IntVar[sessions.size()];
             for (int i = 0; i < sessions.size(); i++) {
                 ScheduledCoursePart session = sessions.get(i);
                 int duration = session.getCoursePart().getSlotDuration();
                 tasks[i] = model.taskVar(session.getStartTime(), duration);
-                
                 heights[i] = model.intVar(1);
             }
             IntVar capacity = model.intVar(1);
@@ -175,7 +155,7 @@ public class TimeTableSolver {
     private List<ScheduledCoursePart> getSessionsForTeacher(Teacher teacher) {
         List<ScheduledCoursePart> result = new ArrayList<>();
         for (CoursePart cp : courses) {
-            if (cp.getTeachers().contains(teacher)) {
+            if (cp.getTeachers() != null && cp.getTeachers().equals(teacher)) {
                 result.addAll(coursePartsMap.get(cp));
             }
         }
@@ -198,7 +178,7 @@ public class TimeTableSolver {
 
     private boolean isTeacherAvailableForSlot(Teacher t, CoursePart cp, int startSlot) {
         for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
-            if (!t.isAvailableForCourse( startSlot + offset)) return false;
+            if (!t.isAvailableForCourse(startSlot + offset)) return false;
         }
         return true;
     }
@@ -236,7 +216,7 @@ public class TimeTableSolver {
         for (Teacher teacher : teachers) {
             System.out.println("\n" + teacher.getName() + "'s timetable:");
             for (CoursePart course : courses) {
-                if (course.getTeachers().contains(teacher)) {
+                if (course.getTeachers() != null && course.getTeachers().equals(teacher)) {
                     displaySessionsForTeacher(course, coursePartsMap.get(course));
                 }
             }
@@ -280,10 +260,10 @@ public class TimeTableSolver {
             int slot = part.getStartTime().getValue();
             String time = getTimeString(slot % MAX_SLOT_PER_DAY);
             String day = getDayName(DayOfWeek.of(slot / MAX_SLOT_PER_DAY + 1));
-            String teachers2 = String.join(", ", cp.getTeachers().stream().map(Teacher::getName).toList());
+            String teacherName = cp.getTeachers() != null ? cp.getTeachers().getName() : "No teacher assigned";
             int sessionIndex = coursePartsMap.get(cp).indexOf(part) + 1;
 
-            System.out.println(cp + " - Session " + sessionIndex + " : " + day + " " + time + " - Teachers: " + teachers2);
+            System.out.println(cp + " - Session " + sessionIndex + " : " + day + " " + time + " - Teacher: " + teacherName);
         }
     }
 
