@@ -79,9 +79,15 @@ public class Course {
     
     public List<CoursePart> getAllCourseParts() {
         List<CoursePart> parts = new ArrayList<>();
-        if (lecture != null) parts.add(lecture);
-        if (tutorial != null) parts.add(tutorial);
-        if (practical != null) parts.add(practical);
+        if (lecture != null){
+            parts.add(lecture);
+        }
+        if (tutorial != null){
+            parts.add(tutorial);
+        }
+        if (practical != null) {
+            parts.add(practical);
+        }
         return parts;
     }
     

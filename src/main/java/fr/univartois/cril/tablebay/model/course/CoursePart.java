@@ -117,6 +117,14 @@ public class CoursePart {
         this.availability = availability;
     }
     
+    /**
+     * Checks if this course part is available for a given slot index
+     *
+     * @param slotIndex The index of the slot to check
+     * @param slotsPerDay The number of slots per day
+     * @return true if available; false if unavailable or outside bounds
+     * @throws IllegalArgumentException if the slot index is out of valid range
+     */
      // TODO : use only one method for Teacher and CoursePart
     public boolean isAvailableForSlot(int slotIndex, int slotsPerDay) {
         if (availability == null) {

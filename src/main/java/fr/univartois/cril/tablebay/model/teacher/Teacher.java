@@ -118,6 +118,13 @@ public class Teacher {
         this.availability = availability;
     }
 
+    /**
+     * Checks whether the teacher is available for a given slot index
+     * The index must be between 0-7
+     * @param slotIndex The index of the slot in the weekly timetable
+     * @return true if the teacher is available at the given slot false otherwise
+     * @throws IllegalArgumentException if the slot index is invalid
+     */
     public boolean isAvailableForCourse(int slotIndex) {
         int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
         if (slotIndex < 0 || slotIndex >= 7 * slotsPerDay) {

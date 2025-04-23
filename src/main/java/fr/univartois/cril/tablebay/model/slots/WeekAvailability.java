@@ -18,7 +18,11 @@ public class WeekAvailability {
 		}
 		return week;
 	}
-
+    /**
+     * Creates a new vacation week where all slots are unavailable
+     * @param nbSlots The number of slots per day
+     * @return A {@code WeekAvailability} object representing a fully unavailable week
+     */
 	public static WeekAvailability newVacationWeek(int nbSlots) {
 		WeekAvailability week = new WeekAvailability();
 		for (DayOfWeek day : DayOfWeek.values()) {
@@ -31,12 +35,20 @@ public class WeekAvailability {
 		return week.get(day);
 	}
 
+    /**
+     * Copies the current week's availability into another {@code WeekAvailability} instance
+     * @param other The target where we copy the week availability
+     */
 	public void copyTo(WeekAvailability other) {
 		for (DayOfWeek day : DayOfWeek.values()) {
 			this.week.get(day).copyTo(other.week.get(day));
 		}
 	}
 
+    /**
+     * Counts the total number of available slots across the entire week.
+     * @return The number of available slots
+     */
 	public int countPossibleSlots() {
 		int count = 0;
 		for (DayAvailability day : week.values()) {
