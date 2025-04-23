@@ -23,6 +23,13 @@ public class TimeTableSolver {
     private List<ScheduledCoursePart> allScheduledParts;
     private Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap;
 
+    /**
+     * Constructs a TimeTableSolver with the specified courses, teachers, rooms, and maximum slots per week
+     * @param courses List of course parts to be scheduled
+     * @param teachers List of available teachers
+     * @param rooms List of available rooms
+     * @param maxSlotsPerWeek Maximum number of time slots available per week
+     */
     public TimeTableSolver(List<CoursePart> courses, List<Teacher> teachers, List<Room> rooms, int maxSlotsPerWeek) {
         this.courses = courses;
         this.teachers = teachers;
@@ -30,6 +37,11 @@ public class TimeTableSolver {
         this.maxSlotsPerWeek = maxSlotsPerWeek;
     }
 
+    /**
+     * Converts a DayOfWeek enum to its corresponding string name
+     * @param day The day of week to convert
+     * @return The name of the day as a string
+     */
     private String getDayName(DayOfWeek day) {
         return switch (day) {
             case MONDAY -> "Monday";
@@ -49,6 +61,15 @@ public class TimeTableSolver {
         return String.format("%02d:%02d", hour, minute);
     }
 
+    /**
+     * Initiates the solving process:
+     * 1. Initializes the model
+     * 2. Creates ScheduledCoursePArt
+     * 3. Adds constraints to prevent course overlaps
+     * 4. Adds constraints to prevent teacher overlaps
+     * 5. Adds constraints to prevent room overlaps
+     * 6. Solves the model and displays results
+     */
     public void solve() {
         initializeModel();
         createScheduledCourseParts();
@@ -59,12 +80,20 @@ public class TimeTableSolver {
         solveAndDisplayResults();
     }
 
+    /**
+     * Initializes the constraint solver model and data structures.
+     */
     private void initializeModel() {
         model = new Model("test Timetable");
         allScheduledParts = new ArrayList<>();
         coursePartsMap = new HashMap<>();
     }
 
+    /**
+     * Creates scheduled course parts considering teacher and course availability
+     * For each course part, it generates the necessary scheduled sessions with
+     * appropriate domain constraints on start times and room assignments
+     */
     private void createScheduledCourseParts() {
         for (CoursePart cp : courses) {
             int nbSessions = cp.getNbSlots();
@@ -112,7 +141,14 @@ public class TimeTableSolver {
             coursePartsMap.put(cp, sessions);
         }
     }
-    
+
+    /**
+     * Creates a room index variable for a course part with appropriate domain constraints
+     * If the course part has specific compatible rooms, only those room indices are used
+     * @param cp The course part for which to create a room index variable
+     * @param sessionId The session identifier for naming the variable
+     * @return An integer variable representing possible room indices
+     */
     private IntVar createRoomIndexVariable(CoursePart cp, String sessionId) {
         List<Room> compatibleRooms = cp.getCompatibleRooms();
         if (compatibleRooms != null && !compatibleRooms.isEmpty()) {
@@ -126,6 +162,10 @@ public class TimeTableSolver {
         }
     }
 
+    /**
+     * Adds constraints to prevent overlapping sessions for the same course part
+     * Uses cumulative constraints to ensure that sessions of the same course don't overlap
+     */
     private void courseNoOverlap() {
         for (CoursePart cp : courses) {
             List<ScheduledCoursePart> sessions = coursePartsMap.get(cp);
@@ -144,6 +184,10 @@ public class TimeTableSolver {
         }
     }
 
+    /**
+     * Adds constraints to prevent a teacher from being scheduled for overlapping sessions
+     * For each teacher, creates cumulative constraints to ensure they only teach one course at a time
+     */
     private void teacherNoOverlap() {
         for (Teacher teacher : teachers) {
             List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher);
@@ -162,6 +206,11 @@ public class TimeTableSolver {
         }
     }
 
+    /**
+     * Gets all scheduled course parts assigned to a specific teacher
+     * @param teacher The teacher to find sessions for
+     * @return A list of scheduled course parts assigned to the teacher
+     */
     private List<ScheduledCoursePart> getSessionsForTeacher(Teacher teacher) {
         List<ScheduledCoursePart> result = new ArrayList<>();
         for (CoursePart cp : courses) {
@@ -172,6 +221,11 @@ public class TimeTableSolver {
         return result;
     }
 
+    /** NOT USED since we're checking availability direclty in variables's domain
+     * Adds constraints based on teacher availability
+     * For each teacher and their assigned courses, restricts start times to periods
+     * when the teacher is available.
+     */
     private void teacherAvailability() {
         for (Teacher teacher : teachers) {
             List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher);
@@ -186,6 +240,13 @@ public class TimeTableSolver {
         }
     }
 
+    /**
+     * Checks if a teacher is available for all slots needed by a course part starting at a given slot
+     * @param t The teacher to check availability for
+     * @param cp The course part to schedule
+     * @param startSlot The potential starting slot
+     * @return true if the teacher is available for all required slots, false otherwise
+     */
     private boolean isTeacherAvailableForSlot(Teacher t, CoursePart cp, int startSlot) {
         for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
             if (!t.isAvailableForCourse(startSlot + offset)) return false;
@@ -193,6 +254,10 @@ public class TimeTableSolver {
         return true;
     }
 
+    /**
+     * Adds constraints to prevent room conflicts
+     * Ensures that no two sessions use the same room at overlapping times
+     */
     private void roomsNoOverlap() {
         for (int i = 0; i < allScheduledParts.size(); i++) {
             for (int j = i + 1; j < allScheduledParts.size(); j++) {
@@ -211,6 +276,11 @@ public class TimeTableSolver {
         }
     }
 
+    /**
+     * Solves the constraint model and displays the resulting timetables
+     * If a solution is found, displays timetables for teachers and rooms
+     * Else it just display UNSAT
+     */
     private void solveAndDisplayResults() {
         Solver solver = model.getSolver();
         if (solver.solve()) {
@@ -222,6 +292,10 @@ public class TimeTableSolver {
         }
     }
 
+    /**
+     * Displays timetables for all teachers
+     * For each teacher, shows all assigned course sessions with their time and room
+     */
     private void displayTeachersTimetables() {
         for (Teacher teacher : teachers) {
             System.out.println("\n" + teacher.getName() + "'s timetable:");
@@ -233,6 +307,12 @@ public class TimeTableSolver {
         }
     }
 
+    /**
+     * Displays session details for a specific teacher and course
+     *
+     * @param course The course part to display sessions for
+     * @param sessions The scheduled sessions of the course part
+     */
     private void displaySessionsForTeacher(CoursePart course, List<ScheduledCoursePart> sessions) {
         for (int i = 0; i < sessions.size(); i++) {
             ScheduledCoursePart session = sessions.get(i);
@@ -243,7 +323,10 @@ public class TimeTableSolver {
             System.out.println(course + " - Session " + (i + 1) + " : " + day + " " + time + " - Room: " + room.getName());
         }
     }
-
+    /**
+     * Displays timetables for all rooms
+     * For each room, shows all scheduled sessions with their time and teacher.
+     */
     private void displayRoomsTimetables() {
         for (Room room : rooms) {
             System.out.println("\nRoom: " + room.getName());
@@ -253,6 +336,12 @@ public class TimeTableSolver {
         }
     }
 
+    /**
+     * Gets all scheduled sessions assigned to a specific room
+     *
+     * @param room The room to find sessions for
+     * @return A list of ScheduledCoursePart assigned to the room
+     */
     private List<ScheduledCoursePart> getRoomSessions(Room room) {
         List<ScheduledCoursePart> sessions = new ArrayList<>();
         int roomIndex = rooms.indexOf(room);
@@ -264,6 +353,11 @@ public class TimeTableSolver {
         return sessions;
     }
 
+    /**
+     * Displays session details for a specific room
+     *
+     * @param sessions The scheduled sessions assigned to the room
+     */
     private void displaySessionsForRoom(List<ScheduledCoursePart> sessions) {
         for (ScheduledCoursePart part : sessions) {
             CoursePart cp = part.getCoursePart();
@@ -277,6 +371,11 @@ public class TimeTableSolver {
         }
     }
 
+    /**
+     * Returns all scheduled course parts generated by the solver
+     *
+     * @return A list of all scheduled course parts
+     */
     public List<ScheduledCoursePart> getAllScheduledParts() {
         return allScheduledParts;
     }
