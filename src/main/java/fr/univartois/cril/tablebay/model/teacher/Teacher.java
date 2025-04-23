@@ -9,6 +9,8 @@ import jakarta.persistence.*;
 
 import java.time.DayOfWeek;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 public class Teacher {
 
@@ -25,7 +27,9 @@ public class Teacher {
     private int maxGaps;
 
     @Transient
-    private WeekAvailability availability;
+    @JsonIgnore
+    private WeekAvailability availability = WeekAvailability.newRegularWeek(TimeTableSolver.MAX_SLOT_PER_DAY);
+
 
     public Teacher() {}
 
