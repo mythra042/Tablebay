@@ -55,24 +55,24 @@ public class Main {
         Course algorithmCourse = new Course("Algorithmes", 40, t1);
         Course databaseCourse = new Course("Base de Données",  30, t2);
         
-        CoursePart algLecture = new CoursePart(CourseType.LECTURE, 2, 4);
+        CoursePart algLecture = new CoursePart(CourseType.LECTURE, 1, 4);
         algLecture.setTeacher(t1);
         algLecture.setCompatibleRooms(Arrays.asList(r1));
         algLecture.setAvailability(lectureAvailability);
         algorithmCourse.setLecture(algLecture);
         
-        CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 2, 1);
+        CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 4, 2);
         algTutorial.setTeacher(t1);
         algTutorial.setCompatibleRooms(Arrays.asList(r1)); 
         algorithmCourse.setTutorial(algTutorial);
         
-        CoursePart bddLecture = new CoursePart(CourseType.LECTURE, 2, 10);
+        CoursePart bddLecture = new CoursePart(CourseType.LECTURE, 2, 3);
         bddLecture.setTeacher(t2);
         bddLecture.setCompatibleRooms(Arrays.asList(r3));
         bddLecture.setAvailability(lectureAvailability);
         databaseCourse.setLecture(bddLecture);
         
-        CoursePart bddPractical = new CoursePart(CourseType.PRACTICAL, 3, 15);
+        CoursePart bddPractical = new CoursePart(CourseType.PRACTICAL, 5, 2);
         bddPractical.setTeacher(t1);
         bddPractical.setCompatibleRooms(Arrays.asList(r2));
         bddPractical.setAvailability(practicalAvailability);
@@ -81,7 +81,6 @@ public class Main {
         List<CoursePart> allCourseParts = new ArrayList<>();
         allCourseParts.addAll(algorithmCourse.getAllCourseParts());
         allCourseParts.addAll(databaseCourse.getAllCourseParts());
-        
         List<Teacher> allTeachers = Arrays.asList(t1, t2);
 
         TimeTableSolver solver = new TimeTableSolver(allCourseParts, allTeachers, rooms, 7 * slotsPerDay);

@@ -60,7 +60,12 @@ public class TimeTableSolver {
         int minute = (timeSlot % 2) * 30;
         return String.format("%02d:%02d", hour, minute);
     }
-
+    private String getEndTimeString(int startSlot, int duration) {
+        int endSlot = startSlot + duration;
+        int hour = 8 + (endSlot / 2);
+        int minute = (endSlot % 2) * 30;
+        return String.format("%02d:%02d", hour, minute);
+    }
     /**
      * Initiates the solving process:
      * 1. Initializes the model
@@ -137,7 +142,7 @@ public class TimeTableSolver {
                     allScheduledParts.add(scheduledPart);
                 }
             }
-    
+        
             coursePartsMap.put(cp, sessions);
         }
     }
@@ -184,6 +189,7 @@ public class TimeTableSolver {
         }
     }
 
+
     /**
      * Adds constraints to prevent a teacher from being scheduled for overlapping sessions
      * For each teacher, creates cumulative constraints to ensure they only teach one course at a time
@@ -205,6 +211,7 @@ public class TimeTableSolver {
             model.cumulative(tasks, heights, capacity, true).post();
         }
     }
+
 
     /**
      * Gets all scheduled course parts assigned to a specific teacher
@@ -318,9 +325,15 @@ public class TimeTableSolver {
             ScheduledCoursePart session = sessions.get(i);
             int slot = session.getStartTime().getValue();
             Room room = rooms.get(session.getRoomIndex().getValue());
-            String time = getTimeString(slot % MAX_SLOT_PER_DAY);
+            int duration;
+            duration = course.getSlotDuration();
+            String startTime = getTimeString(slot % MAX_SLOT_PER_DAY);
+            String endTime = getEndTimeString(slot % MAX_SLOT_PER_DAY, duration);
             String day = getDayName(DayOfWeek.of(slot / MAX_SLOT_PER_DAY + 1));
-            System.out.println(course + " - Session " + (i + 1) + " : " + day + " " + time + " - Room: " + room.getName());
+            
+            System.out.println(course + " - Session " + (i + 1) + " : " + day + " " + startTime + " - " + endTime + 
+                            " - Room: " + room.getName() + 
+                            " (Durée: " + duration + " créneaux, " + (duration * 30) + " minutes)");
         }
     }
     /**
@@ -362,12 +375,17 @@ public class TimeTableSolver {
         for (ScheduledCoursePart part : sessions) {
             CoursePart cp = part.getCoursePart();
             int slot = part.getStartTime().getValue();
-            String time = getTimeString(slot % MAX_SLOT_PER_DAY);
+            int duration;
+            duration = cp.getSlotDuration();
+            String startTime = getTimeString(slot % MAX_SLOT_PER_DAY);
+            String endTime = getEndTimeString(slot % MAX_SLOT_PER_DAY, duration);
             String day = getDayName(DayOfWeek.of(slot / MAX_SLOT_PER_DAY + 1));
             String teacherName = cp.getTeacher() != null ? cp.getTeacher().getName() : "No teacher assigned";
             int sessionIndex = coursePartsMap.get(cp).indexOf(part) + 1;
-
-            System.out.println(cp + " - Session " + sessionIndex + " : " + day + " " + time + " - Teacher: " + teacherName);
+    
+            System.out.println(cp + " - Session " + sessionIndex + " : " + day + " " + startTime + " - " + endTime + 
+                            " - Teacher: " + teacherName +
+                            " (Durée: " + duration + " créneaux, " + (duration * 30) + " minutes)");
         }
     }
 
