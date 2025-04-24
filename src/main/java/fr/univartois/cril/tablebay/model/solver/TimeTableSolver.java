@@ -80,8 +80,14 @@ public class TimeTableSolver {
     }
 
     private void applyAllConstraints() {
+        // Course contraints
         courseHandler.addNonOverlapConstraints(courses, coursePartsMap);
+
+        // Teacher contraints
         teacherHandler.sessionNoOverlap(courses, coursePartsMap);
+        teacherHandler.limitTeachingDaysPerWeek(courses, coursePartsMap);
+
+        // Room contraints
         roomHandler.roomsNoOverlap(allScheduledParts);
     }
     /**

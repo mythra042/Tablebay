@@ -45,6 +45,52 @@ public class TeacherConstraintHandler {
         IntVar capacity = model.intVar(1);
         model.cumulative(tasks, heights, capacity, true).post();
     }
+
+    /**
+     * Constraint about max taught days 
+     * @param courses List of course parts to be scheduled
+     * @param coursePartsMap Mapping between course parts and their scheduled sessions
+     */
+    public void limitTeachingDaysPerWeek(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+        for (Teacher teacher : teachers) {
+            int maxDays = teacher.getMaxTaughtDays();
+            if (maxDays >= 7) continue;
+            
+            List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher, courses, coursePartsMap);
+            if (sessions.isEmpty()) continue;
+            
+            // 0 = nothing planned on this day, else it's 1
+            IntVar[] teachingDayIndicators = new IntVar[7];
+            for (int day = 0; day < 7; day++) {
+                teachingDayIndicators[day] = model.intVar("teaching_day_" + teacher.getName() + "_" + day, 0, 1);
+            }
+            
+            // For each session, constraint the corresponding day variable to 1 if a session is scheduled on that day
+            int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
+            for (ScheduledCoursePart session : sessions) {
+                IntVar startTime = session.getStartTime();
+                for (int day = 0; day < 7; day++) {
+                    // Day boundaries
+                    int dayStartSlot = day * slotsPerDay;
+                    int dayEndSlot = (day + 1) * slotsPerDay - 1;
+                    
+                    // If startTime is within this day, then teachingDayIndicators[day]=1
+                    model.ifThen(
+                        model.and(
+                            model.arithm(startTime, ">=", dayStartSlot),
+                            model.arithm(startTime, "<=", dayEndSlot)
+                        ),
+                        model.arithm(teachingDayIndicators[day], "=", 1)
+                    );
+                }
+            }
+            
+            // Here we don't want the sum of teaching day to exceed maxTaughtDays
+            IntVar totalTeachingDays = model.intVar("total_teaching_days_" + teacher.getName(), 0, maxDays);
+            model.sum(teachingDayIndicators, "=", totalTeachingDays).post();
+        }
+    }
+
     /**
      * Gets all scheduled course parts assigned to a specific teacher
      * @param teacher The teacher to find sessions for
