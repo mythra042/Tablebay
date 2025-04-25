@@ -54,10 +54,10 @@ public class TeacherConstraintHandler {
     public void limitTeachingDaysPerWeek(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         for (Teacher teacher : teachers) {
             int maxDays = teacher.getMaxTaughtDays();
-            if (maxDays >= 7) continue;
-            
             List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher, courses, coursePartsMap);
-            if (sessions.isEmpty()) continue;
+            if (sessions.isEmpty() || (maxDays >= 7)){
+                 continue;
+            }
             
             // 0 = nothing planned on this day, else it's 1
             IntVar[] teachingDayIndicators = new IntVar[7];

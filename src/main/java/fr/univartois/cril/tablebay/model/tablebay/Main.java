@@ -45,7 +45,7 @@ public class Main {
         WeekAvailability practicalAvailability = WeekAvailability.newRegularWeek(slotsPerDay);
         practicalAvailability.setWeekendsUnavailable();
         Teacher t1 = new Teacher("Prof1", "Dupont", "a", "password", 2, 5,  weekAvailability1);
-        Teacher t2 = new Teacher("Prof2", "Martin", "aa", "password", 2, 2, weekAvailability2);
+        Teacher t2 = new Teacher("Prof2", "Martin", "aa", "password", 2, 1, weekAvailability2);
 
         Room r1 = new Room("A101");
         Room r2 = new Room("B202");

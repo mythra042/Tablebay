@@ -91,9 +91,9 @@ public class TimeTableSolver {
         roomHandler.roomsNoOverlap(allScheduledParts);
     }
     /**
-     * Solves the constraint model and displays the resulting timetables
+     * Solves and displays the resulting timetables
      * If a solution is found, displays timetables for teachers and rooms
-     * Else it just display UNSAT
+     * Else it just displays UNSAT
      */
     private void solveAndDisplayResults() {
         Solver solver = model.getSolver();

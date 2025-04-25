@@ -53,15 +53,9 @@ public class ScheduledCoursePartFactory {
             for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
                 int currentSlot = slot + offset;
                 
-                // Teacher availability 
+                // Teacher availability and CoursePart Availability
                 Teacher teacher = cp.getTeacher();
-                if (teacher != null && !teacher.isAvailableForCourse(currentSlot)) {
-                    available = false;
-                    break;
-                }
-                
-                // CoursePart Availability
-                if (!cp.isAvailableForSlot(currentSlot, maxSlotPerDay)) {
+                if (teacher != null && !teacher.isAvailableForCourse(currentSlot) || (!cp.isAvailableForSlot(currentSlot, maxSlotPerDay))) {
                     available = false;
                     break;
                 }
