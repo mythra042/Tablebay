@@ -8,25 +8,27 @@ import java.util.List;
 
 @Entity
 public class Course {
-	@Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-	private String name;
+    private String name;
 
-	private int totalHours;
-	
-	@ManyToOne
-	private Teacher responsible;
+    private int totalHours;
+    
+    @ManyToOne(fetch = FetchType.EAGER) // Par défaut, cela devrait être correctement défini
+    @JoinColumn(name = "responsible_teacher_id")
+    private Teacher responsible;
 
-	@OneToOne(cascade = CascadeType.ALL)
-	private CoursePart lecture;
 
-	@OneToOne(cascade = CascadeType.ALL)
-	private CoursePart tutorial;
+    @OneToOne(cascade = CascadeType.ALL)
+    private CoursePart lecture;
 
-	@OneToOne(cascade = CascadeType.ALL)
-	private CoursePart practical;
+    @OneToOne(cascade = CascadeType.ALL)
+    private CoursePart tutorial;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    private CoursePart practical;
 
     // Constructeur par défaut pour JPA
     public Course() {}
@@ -37,7 +39,11 @@ public class Course {
         this.responsible = responsible;
     }
 
-	public String getName() {
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
         return this.name;
     }
     
