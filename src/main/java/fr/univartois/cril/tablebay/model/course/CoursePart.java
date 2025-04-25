@@ -125,7 +125,6 @@ public class CoursePart {
      * @return true if available; false if unavailable or outside bounds
      * @throws IllegalArgumentException if the slot index is out of valid range
      */
-     // TODO : use only one method for Teacher and CoursePart
     public boolean isAvailableForSlot(int slotIndex, int slotsPerDay) {
         if (availability == null) {
             return true;
