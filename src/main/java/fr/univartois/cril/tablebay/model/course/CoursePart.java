@@ -27,6 +27,9 @@ public class CoursePart {
 
     private int nbSlots;
 
+    private boolean contiguous;
+
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "course_part_room",
@@ -115,6 +118,14 @@ public class CoursePart {
     
     public void setAvailability(WeekAvailability availability) {
         this.availability = availability;
+    }
+
+    public boolean isContiguous() {
+        return contiguous;
+    }
+
+    public void setContiguous(boolean contiguous) {
+        this.contiguous = contiguous;
     }
     
     /**

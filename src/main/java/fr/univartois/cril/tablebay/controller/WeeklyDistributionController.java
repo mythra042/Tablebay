@@ -40,26 +40,31 @@ public class WeeklyDistributionController {
     
             // On crée les CourseParts pour chaque créneau
             Course course = courseOptional.get();
-            createCoursePart(course, CourseType.LECTURE, dto.getLecture());
-            createCoursePart(course, CourseType.TUTORIAL, dto.getTutorial());
-            createCoursePart(course, CourseType.PRACTICAL, dto.getPractical());
+            createCoursePart(course, CourseType.LECTURE, dto.getLecture(), true);
+            createCoursePart(course, CourseType.TUTORIAL, dto.getTutorial(), false);
+            createCoursePart(course, CourseType.PRACTICAL, dto.getPractical(), true);
         }
     }
     
 
-// Méthode pour créer un CoursePart
-private void createCoursePart(Course course, CourseType type, int nbSlots) {
-    if (nbSlots <= 0) return;  // Si nbSlots <= 0, on ne crée pas de CoursePart
-    CoursePart part = new CoursePart(type, 2, nbSlots); // 2 = durée par défaut pour un créneau
-    part.setCourse(course); // Lier le CoursePart au Course
-    
-    // Ajout d'un professeur si disponible
-    if (course.getResponsible() != null) {
-        part.setTeacher(course.getResponsible()); // Assignation du professeur responsable au CoursePart
+    // Méthode pour créer un CoursePart avec contiguïté
+    private void createCoursePart(Course course, CourseType type, int nbSlots, boolean isContiguous) {
+        if (nbSlots <= 0) return;  // Si nbSlots <= 0, on ne crée pas de CoursePart
+        CoursePart part = new CoursePart(type, 2, nbSlots); // 2 = durée par défaut pour un créneau
+        part.setCourse(course); // Lier le CoursePart au Course
+        
+        // Ajouter la logique de contiguïté ici (si c'est true, les créneaux doivent être contigus)
+        if (isContiguous) {
+            part.setContiguous(true);
+        }
+
+        // Ajout d'un professeur si disponible
+        if (course.getResponsible() != null) {
+            part.setTeacher(course.getResponsible()); // Assignation du professeur responsable au CoursePart
+        }
+        
+        coursePartRepository.save(part); // Sauvegarder le CoursePart dans la base de données
     }
-    
-    coursePartRepository.save(part); // Sauvegarder le CoursePart dans la base de données
-}
 
     // Exception personnalisée pour générer une erreur 404
     public static class ResourceNotFoundException extends RuntimeException {

@@ -20,7 +20,6 @@ public class Course {
     @JoinColumn(name = "responsible_teacher_id")
     private Teacher responsible;
 
-
     @OneToOne(cascade = CascadeType.ALL)
     private CoursePart lecture;
 
@@ -58,7 +57,7 @@ public class Course {
     public void setResponsible(Teacher responsible) {
         this.responsible = responsible;
     }
-    
+
     public CoursePart getLecture() {
         return this.lecture;
     }

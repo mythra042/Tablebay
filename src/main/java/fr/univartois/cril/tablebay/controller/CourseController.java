@@ -50,4 +50,5 @@ public class CourseController {
             super(message);
         }
     }
+
 }
