@@ -87,10 +87,7 @@ public class CourseConstraintHandler {
         }
         
         for (Map.Entry<Course, List<CoursePart>> entry : coursePartsPerCourse.entrySet()) {
-            Course course = entry.getKey();
             List<CoursePart> courseParts = entry.getValue();
-            System.out.println("Processing course " + course.getName() + " with " + courseParts.size() + " parts");
-            
             List<CoursePart> orderedParts = new ArrayList<>();
             
             for (CoursePart part : courseParts) {
@@ -105,14 +102,11 @@ public class CourseConstraintHandler {
                 CoursePart currentPart = orderedParts.get(i);
                 
                 for (CoursePart otherPart : courseParts) {
-                    if (currentPart == otherPart) continue;
-                    
+                    if (currentPart == otherPart){ 
+                        continue;
+                    }
                     if (otherPart.getOrder() == CoursePartOrder.NONE || 
                         otherPart.getOrder().getValue() > currentPart.getOrder().getValue()) {
-                        
-                        System.out.println("Enforcing order: " + currentPart + " (order: " + 
-                                         currentPart.getOrder() + ") must come before " + 
-                                         otherPart + " (order: " + otherPart.getOrder() + ")");
                         
                         enforceOrder(currentPart, otherPart, coursePartsMap);
                     }
