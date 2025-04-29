@@ -21,6 +21,8 @@ public class CourseConstraintHandler {
             if (sessions == null || sessions.isEmpty()) continue;
             
             courseNoOverlap(cp, sessions);
+            enforceContiguityIfNeeded(cp, sessions);
+
         }
     }
     /**
@@ -40,5 +42,24 @@ public class CourseConstraintHandler {
         
         IntVar capacity = model.intVar(1);
         model.cumulative(tasks, heights, capacity, true).post();
+    }
+
+/**
+     * Adds contiguity constraints if the course part is marked as contiguous
+     */
+    private void enforceContiguityIfNeeded(CoursePart cp, List<ScheduledCoursePart> sessions) {
+        if (Boolean.TRUE.equals(cp.isContiguous())) {
+            if (sessions.size() > 1) {
+                // Trier les sessions par leur startTime pour appliquer l'ordre
+                sessions.sort((s1, s2) -> s1.getStartTime().getId() - s2.getStartTime().getId());
+
+                for (int i = 0; i < sessions.size() - 1; i++) {
+                    IntVar start1 = sessions.get(i).getStartTime();
+                    IntVar start2 = sessions.get(i + 1).getStartTime();
+                    int duration1 = cp.getSlotDuration();
+                    model.arithm(start2, "=", start1, "+", duration1).post();
+                }
+            }
+        }
     }
 }

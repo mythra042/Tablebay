@@ -1,0 +1,19 @@
+Creer course : 
+
+{
+  "name": "Mathematics",
+  "totalHours": 60,
+  "responsible": {
+    "id": 1
+  }
+}
+
+CoursePart avec weekly distrib : 
+
+{
+  "lecture": 1,
+  "tutorial": 1,
+  "practical": 2,
+  "contiguous": true
+
+}

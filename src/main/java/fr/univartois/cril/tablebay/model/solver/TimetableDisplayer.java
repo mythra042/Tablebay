@@ -18,6 +18,7 @@ public class TimetableDisplayer {
         this.rooms = rooms;
         this.maxSlotPerDay = maxSlotPerDay;
     }
+    
         /**
      * Converts a DayOfWeek enum to its corresponding string name
      * @param day The day of week to convert
@@ -35,6 +36,7 @@ public class TimetableDisplayer {
             default -> "Unknown Day";
         };
     }
+
     private String getTimeString(int timeSlot) {
         int hour = 8 + (timeSlot / 2);
         int minute = (timeSlot % 2) * 30;
@@ -47,43 +49,52 @@ public class TimetableDisplayer {
         int minute = (endSlot % 2) * 30;
         return String.format("%02d:%02d", hour, minute);
     }
+
     /**
      * Displays timetables for all teachers
      * For each teacher, shows all assigned course sessions with their time and room
      */
-    public void displayTeachersTimetables(List<Teacher> teachers, List<CoursePart> courses, 
-                                         Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+    public void displayTeachersTimetables(List<Teacher> teachers, List<CoursePart> courses,
+                                          Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         for (Teacher teacher : teachers) {
             System.out.println("\n" + teacher.getName() + "'s timetable:");
+            List<ScheduledCoursePart> teacherSessions = new ArrayList<>();
+
             for (CoursePart course : courses) {
                 if (course.getTeacher() != null && course.getTeacher().equals(teacher)) {
-                    displaySessionsForTeacher(course, coursePartsMap.get(course));
+                    List<ScheduledCoursePart> sessions = coursePartsMap.get(course);
+                    if (sessions != null) {
+                        teacherSessions.addAll(sessions);
+                    }
                 }
             }
+
+            // TRIER par heure de début avant d'afficher
+            teacherSessions.sort(Comparator.comparing(s -> s.getStartTime().getValue()));
+            displaySessionsForTeacher(teacherSessions);
         }
     }
+
     /**
      * Displays session details for a specific teacher and course
      *
      * @param course The course part to display sessions for
      * @param sessions The scheduled sessions of the course part
      */
-    private void displaySessionsForTeacher(CoursePart course, List<ScheduledCoursePart> sessions) {
-        if (sessions == null) return;
-        
-        for (int i = 0; i < sessions.size(); i++) {
-            ScheduledCoursePart session = sessions.get(i);
+    private void displaySessionsForTeacher(List<ScheduledCoursePart> sessions) {
+        for (ScheduledCoursePart session : sessions) {
+            CoursePart course = session.getCoursePart();
             int slot = session.getStartTime().getValue();
             Room room = rooms.get(session.getRoomIndex().getValue());
             int duration = course.getSlotDuration();
-            
+
             String startTime = getTimeString(slot % maxSlotPerDay);
             String endTime = getEndTimeString(slot % maxSlotPerDay, duration);
             String day = getDayName(DayOfWeek.of(slot / maxSlotPerDay + 1));
-            
-            System.out.println(course + " - Session " + (i + 1) + " : " + day + " " + startTime + " - " + endTime + 
-                          " - Room: " + room.getName() + 
-                          " (Durée: " + duration + " créneaux, " + (duration * 30) + " minutes)");
+
+            System.out.println(course + " - Session : " + day + " " + startTime + " - " + endTime +
+                    " - Room: " + room.getName() +
+                    " (Durée: " + duration + " créneaux, " + (duration * 30) + " minutes)");
         }
     }
     /**
@@ -114,7 +125,7 @@ public class TimetableDisplayer {
         }
         return sessions;
     }
-    /**
+/**
      * Displays session details for a specific room
      *
      * @param sessions The scheduled sessions assigned to the room
@@ -124,16 +135,15 @@ public class TimetableDisplayer {
             CoursePart cp = part.getCoursePart();
             int slot = part.getStartTime().getValue();
             int duration = cp.getSlotDuration();
-            
+
             String startTime = getTimeString(slot % maxSlotPerDay);
             String endTime = getEndTimeString(slot % maxSlotPerDay, duration);
             String day = getDayName(DayOfWeek.of(slot / maxSlotPerDay + 1));
             String teacherName = cp.getTeacher() != null ? cp.getTeacher().getName() : "No teacher assigned";
-            
-            System.out.println(cp + " - Session : " + day + " " + startTime + " - " + endTime + 
-                          " - Teacher: " + teacherName +
-                          " (Durée: " + duration + " créneaux, " + (duration * 30) + " minutes)");
+
+            System.out.println(cp + " - Session : " + day + " " + startTime + " - " + endTime +
+                    " - Teacher: " + teacherName +
+                    " (Durée: " + duration + " créneaux, " + (duration * 30) + " minutes)");
         }
     }
-
 }
