@@ -68,6 +68,14 @@ public class CourseConstraintHandler {
             }
         }
     }
+
+    /**
+     * Adds constraints to enforce the order between different parts of the same course.
+     * This method ensures that course parts with lower order values  
+     * are scheduled before parts with higher order values
+     * @param courses List of course parts to be scheduled
+     * @param coursePartsMap Mapping between course parts and their scheduled sessions
+    */
     public void addCoursePartOrderConstraints(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         Map<Course, List<CoursePart>> coursePartsPerCourse = new HashMap<>();
         
@@ -83,30 +91,22 @@ public class CourseConstraintHandler {
             List<CoursePart> courseParts = entry.getValue();
             System.out.println("Processing course " + course.getName() + " with " + courseParts.size() + " parts");
             
-            // Get parts with specified orders
             List<CoursePart> orderedParts = new ArrayList<>();
             
-            // First collect all parts with defined order values
             for (CoursePart part : courseParts) {
                 if (part.getOrder() != CoursePartOrder.NONE) {
                     orderedParts.add(part);
                 }
             }
             
-            // Sort them by their order values
             orderedParts.sort(Comparator.comparingInt(part -> part.getOrder().getValue()));
             
-            // Now enforce that each part comes before all parts with higher order values
-            // and all parts without order values
             for (int i = 0; i < orderedParts.size(); i++) {
                 CoursePart currentPart = orderedParts.get(i);
                 
                 for (CoursePart otherPart : courseParts) {
-                    // Skip self
                     if (currentPart == otherPart) continue;
                     
-                    // If the other part has a higher order value or no order value, 
-                    // then the current part should come before it
                     if (otherPart.getOrder() == CoursePartOrder.NONE || 
                         otherPart.getOrder().getValue() > currentPart.getOrder().getValue()) {
                         
@@ -120,7 +120,14 @@ public class CourseConstraintHandler {
             }
         }
     }
-   
+
+    /**
+     * Enforces a precedence constraint between two course parts.
+     * This method ensures that all sessions of part2 start after all sessions of part1 have finished.
+     * @param part1 The course part that must precede
+     * @param part2 The course part that must follow
+     * @param coursePartsMap Mapping between course parts and their scheduled sessions
+     */
     private void enforceOrder(CoursePart part1, CoursePart part2, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         List<ScheduledCoursePart> sessions1 = coursePartsMap.get(part1);
         List<ScheduledCoursePart> sessions2 = coursePartsMap.get(part2);
@@ -129,20 +136,16 @@ public class CourseConstraintHandler {
             return;
         }
     
-        // Calculate a maximum reasonable value for the bounds
-        // This should be the maximum possible slot index in the timetable
-        int maxPossibleSlot = TimeTableSolver.MAX_SLOT_PER_DAY * 7; // 7 days * slots per day
+        int maxPossibleSlot = TimeTableSolver.MAX_SLOT_PER_DAY * 7;
         
         IntVar latestEnd = null;
         for (ScheduledCoursePart session1 : sessions1) {
-            // Create variable with proper bounds
             IntVar end = model.intVar("end_" + session1.getCoursePart().toString(), 0, maxPossibleSlot);
             model.arithm(end, "=", session1.getStartTime(), "+", part1.getSlotDuration()).post();
             
             if (latestEnd == null) {
                 latestEnd = end;
             } else {
-                // Create max variable with proper bounds
                 IntVar max = model.intVar("max_end", 0, maxPossibleSlot);
                 model.max(max, new IntVar[] {latestEnd, end}).post();
                 latestEnd = max;
@@ -152,8 +155,5 @@ public class CourseConstraintHandler {
         for (ScheduledCoursePart session2 : sessions2) {
             model.arithm(session2.getStartTime(), ">=", latestEnd).post();
         }
-        
-        System.out.println("Enforcing order: " + part1 + " (order: " + part1.getOrder() + 
-                          ") must finish before " + part2 + " (order: " + part2.getOrder() + ")");
     }
 }
