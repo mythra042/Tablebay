@@ -2,6 +2,7 @@ package fr.univartois.cril.tablebay.model.tablebay;
 
 import fr.univartois.cril.tablebay.model.course.Course;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
+import fr.univartois.cril.tablebay.model.course.CoursePartOrder;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 import fr.univartois.cril.tablebay.model.solver.TimeTableSolver;
 import fr.univartois.cril.tablebay.model.slots.WeekAvailability;
@@ -54,18 +55,25 @@ public class Main {
         List<Room> rooms = Arrays.asList(r1, r2, r3);
         Course algorithmCourse = new Course("Algorithmes", 40, t1);
         Course databaseCourse = new Course("Base de Données",  30, t2);
-        
-        CoursePart algLecture = new CoursePart(CourseType.LECTURE, 1, 4);
+        // ----- Algo
+        CoursePart algLecture = new CoursePart(CourseType.LECTURE, 1, 4,CoursePartOrder.SECOND);
         algLecture.setTeacher(t1);
         algLecture.setCompatibleRooms(Arrays.asList(r1));
         algLecture.setAvailability(lectureAvailability);
         algorithmCourse.setLecture(algLecture);
         
-        CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 4, 2);
+        CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 4, 2,CoursePartOrder.FIRST);
         algTutorial.setTeacher(t1);
         algTutorial.setCompatibleRooms(Arrays.asList(r1)); 
         algorithmCourse.setTutorial(algTutorial);
-        
+
+        CoursePart algPractical = new CoursePart(CourseType.PRACTICAL, 4, 2,CoursePartOrder.THIRD);
+        algPractical.setTeacher(t1);
+        algPractical.setCompatibleRooms(Arrays.asList(r1)); 
+        algorithmCourse.setPractical(algPractical);
+        // ---------------------------------------------------------------------
+
+        // BDD
         CoursePart bddLecture = new CoursePart(CourseType.LECTURE, 1, 16);
         bddLecture.setTeacher(t2);
         bddLecture.setCompatibleRooms(Arrays.asList(r3));
@@ -78,6 +86,7 @@ public class Main {
         bddPractical.setAvailability(practicalAvailability);
         databaseCourse.setPractical(bddPractical);
         
+        // ---------------------------------------------------------------------
         List<CoursePart> allCourseParts = new ArrayList<>();
         allCourseParts.addAll(algorithmCourse.getAllCourseParts());
         allCourseParts.addAll(databaseCourse.getAllCourseParts());

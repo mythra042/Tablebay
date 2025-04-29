@@ -64,6 +64,9 @@ public class Course {
     
     public void setLecture(CoursePart lecture) {
         this.lecture = lecture;
+        if (lecture != null) {
+            lecture.setCourse(this);
+        }
     }
     
     public CoursePart getTutorial() {
@@ -72,6 +75,9 @@ public class Course {
     
     public void setTutorial(CoursePart tutorial) {
         this.tutorial = tutorial;
+        if (tutorial != null) {
+            tutorial.setCourse(this);
+        }
     }
     
     public CoursePart getPractical() {
@@ -80,6 +86,9 @@ public class Course {
     
     public void setPractical(CoursePart practical) {
         this.practical = practical;
+        if (practical != null) {
+            practical.setCourse(this);
+        }
     }
     
     public List<CoursePart> getAllCourseParts() {

@@ -23,6 +23,8 @@ public class CoursePart {
     @Enumerated(EnumType.STRING)
     private CourseType type;
 
+    @Enumerated(EnumType.STRING)
+    private CoursePartOrder order;
     private int slotDuration;
 
     private int nbSlots;
@@ -55,7 +57,12 @@ public class CoursePart {
         this.slotDuration = duration;
         this.nbSlots = nbSlots;
     }
-
+    public CoursePart(CourseType courseType, int duration, int nbSlots,CoursePartOrder order) {
+        this.type = courseType;
+        this.slotDuration = duration;
+        this.nbSlots = nbSlots;
+        this.order=order;
+    }
     public Long getId() {
         return id;
     }
@@ -126,6 +133,17 @@ public class CoursePart {
 
     public void setContiguous(boolean contiguous) {
         this.contiguous = contiguous;
+    }
+    public CoursePartOrder getOrder(){
+        if(this.order==null){
+            return CoursePartOrder.NONE;
+        }
+        else{
+            return this.order;
+        }
+    }
+    public void setOrder(CoursePartOrder order){
+        this.order=order;
     }
     
     /**
