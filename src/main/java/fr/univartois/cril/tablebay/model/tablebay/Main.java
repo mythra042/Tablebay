@@ -45,8 +45,8 @@ public class Main {
     
         WeekAvailability practicalAvailability = WeekAvailability.newRegularWeek(slotsPerDay);
         practicalAvailability.setWeekendsUnavailable();
-        Teacher t1 = new Teacher("Prof1", "Dupont", "a", "password", 2, 5,  weekAvailability1);
-        Teacher t2 = new Teacher("Prof2", "Martin", "aa", "password", 2, 1, weekAvailability2);
+        Teacher t1 = new Teacher("Prof1", "Dupont", "a", "password", 2, 5,  weekAvailability1,0);
+        Teacher t2 = new Teacher("Prof2", "Martin", "aa", "password", 2, 5, weekAvailability2,50);
 
         Room r1 = new Room("A101");
         Room r2 = new Room("B202");
@@ -81,7 +81,7 @@ public class Main {
         databaseCourse.setLecture(bddLecture);
         
         CoursePart bddPractical = new CoursePart(CourseType.PRACTICAL, 5, 2);
-        bddPractical.setTeacher(t1);
+        bddPractical.setTeacher(t2);
         bddPractical.setCompatibleRooms(Arrays.asList(r2));
         bddPractical.setAvailability(practicalAvailability);
         databaseCourse.setPractical(bddPractical);

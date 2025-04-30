@@ -86,6 +86,7 @@ public class TimeTableSolver {
         // Teacher contraints
         teacherHandler.sessionNoOverlap(courses, coursePartsMap);
         teacherHandler.limitTeachingDaysPerWeek(courses, coursePartsMap);
+        teacherHandler.limitGapsPerDay(courses, coursePartsMap);
 
         // Room contraints
         roomHandler.roomsNoOverlap(allScheduledParts);

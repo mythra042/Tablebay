@@ -44,6 +44,17 @@ public class Teacher {
         this.availability = availability;
     }
 
+    public Teacher(String name, String surname, String email, String password,
+                   int minSlots, int maxTaughtDays, WeekAvailability availability,int maxGaps) {
+        this.name = name;
+        this.surname = surname;
+        this.email = email;
+        this.password = password;
+        this.minSlots = minSlots;
+        this.maxTaughtDays = maxTaughtDays;
+        this.availability = availability;
+        this.maxGaps=maxGaps;
+    }
     // Getters and Setters
 
     public Long getId() {
