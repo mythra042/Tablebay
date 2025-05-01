@@ -17,3 +17,9 @@ CoursePart avec weekly distrib :
   "contiguous": true
 
 }
+
+exemple PUT /api/course-parts/{id}/availability
+{
+  "slotIndex": 23,
+  "availability": "UNAVAILABLE"
+}

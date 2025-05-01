@@ -65,7 +65,7 @@ public class CoursePartController {
         CoursePart cp = cpOptional.get();
         var availability = cp.getAvailability();
 
-        int maxSlotPerDay = 8; // ⚠️ adapte cette valeur à ton système
+        int maxSlotPerDay = 20; // ⚠️ adapte cette valeur à ton système
         dto.getAvailabilities().forEach((slotIndex, value) -> {
             int dayIndex = slotIndex / maxSlotPerDay;
             int indexInDay = slotIndex % maxSlotPerDay;
@@ -84,7 +84,7 @@ public class CoursePartController {
         CoursePart cp = cpOptional.get();
         List<CoursePartAvailabilityViewDTO> result = new ArrayList<>();
 
-        int maxSlotPerDay = 8;
+        int maxSlotPerDay = 20;
 
         for (var day : java.time.DayOfWeek.values()) {
             var dayAvail = cp.getAvailability().get(day);

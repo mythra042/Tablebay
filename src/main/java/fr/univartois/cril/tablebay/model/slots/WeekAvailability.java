@@ -17,7 +17,7 @@ public class WeekAvailability implements Serializable {
 
     public WeekAvailability() {
         for (DayOfWeek day : DayOfWeek.values()) {
-            week.put(day, new DayAvailability(8)); // ⚠️ adapte ici le nombre de slots
+            week.put(day, new DayAvailability(20)); // ⚠️ adapte ici le nombre de slots
         }
     }
 

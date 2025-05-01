@@ -10,7 +10,7 @@ import java.util.Arrays;
 public class DayAvailability implements Serializable {
 
     @Enumerated(EnumType.STRING)
-    private Availability[] availability = new Availability[8]; // 8 créneaux par jour
+    private Availability[] availability = new Availability[20];
 
     public DayAvailability() {
         Arrays.fill(availability, Availability.AVAILABLE);
