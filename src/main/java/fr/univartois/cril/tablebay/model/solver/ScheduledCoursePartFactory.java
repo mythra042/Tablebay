@@ -14,12 +14,15 @@ public class ScheduledCoursePartFactory {
     private final List<Room> rooms;
     private final int maxSlotsPerWeek;
     private final int maxSlotPerDay;
+    private final List<Integer> blockedSlots;
 
-    public ScheduledCoursePartFactory(Model model, List<Room> rooms, int maxSlotsPerWeek, int maxSlotPerDay) {
+
+    public ScheduledCoursePartFactory(Model model, List<Room> rooms, int maxSlotsPerWeek, int maxSlotPerDay, List<Integer> blockedSlots) {
         this.model = model;
         this.rooms = rooms;
         this.maxSlotsPerWeek = maxSlotsPerWeek;
         this.maxSlotPerDay = maxSlotPerDay;
+        this.blockedSlots = blockedSlots;
     }
 
     public List<ScheduledCoursePart> createScheduledCourseParts(CoursePart cp) {
@@ -45,27 +48,30 @@ public class ScheduledCoursePartFactory {
 
     private List<Integer> findValidStartSlots(CoursePart cp) {
         List<Integer> validStartSlots = new ArrayList<>();
-        
+    
         for (int slot = 0; slot <= maxSlotsPerWeek - cp.getSlotDuration(); slot++) {
             boolean available = true;
-            
-            // Loop over all slots belonging to the Course
+    
             for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
                 int currentSlot = slot + offset;
-                
-                // Teacher availability and CoursePart Availability
+    
                 Teacher teacher = cp.getTeacher();
-                if (teacher != null && !teacher.isAvailableForCourse(currentSlot) || (!cp.isAvailableForSlot(currentSlot, maxSlotPerDay))) {
+                boolean teacherUnavailable = (teacher != null && !teacher.isAvailableForCourse(currentSlot));
+                boolean courseUnavailable = !cp.isAvailableForSlot(currentSlot, maxSlotPerDay);
+                boolean blocked = blockedSlots.contains(currentSlot); // 🆕
+    
+                if (teacherUnavailable || courseUnavailable || blocked) {
                     available = false;
                     break;
                 }
             }
-            
+    
             if (available) validStartSlots.add(slot);
         }
-        
+    
         return validStartSlots;
     }
+    
     /**
      * Creates a room index variable for a course part with appropriate domain constraints
      * If the course part has specific compatible rooms, only those room indices are used

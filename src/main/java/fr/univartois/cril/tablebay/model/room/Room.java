@@ -1,6 +1,5 @@
 package fr.univartois.cril.tablebay.model.room;
 
-import fr.univartois.cril.tablebay.model.course.CourseType;
 import jakarta.persistence.*;
 
 @Entity

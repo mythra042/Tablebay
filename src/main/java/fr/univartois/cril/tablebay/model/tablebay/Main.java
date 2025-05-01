@@ -92,7 +92,7 @@ public class Main {
         allCourseParts.addAll(databaseCourse.getAllCourseParts());
         List<Teacher> allTeachers = Arrays.asList(t1, t2);
 
-        TimeTableSolver solver = new TimeTableSolver(allCourseParts, allTeachers, rooms, 7 * slotsPerDay);
+        TimeTableSolver solver = new TimeTableSolver(allCourseParts, allTeachers, rooms, 7 * slotsPerDay, new ArrayList<>());
         solver.solve();
     }
 }

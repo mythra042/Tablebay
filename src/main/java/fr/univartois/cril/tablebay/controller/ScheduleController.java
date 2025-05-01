@@ -2,10 +2,12 @@ package fr.univartois.cril.tablebay.controller;
 
 import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.room.Room;
+import fr.univartois.cril.tablebay.model.slots.BlockedSlot;
 import fr.univartois.cril.tablebay.model.solver.ScheduledCoursePart;
 import fr.univartois.cril.tablebay.model.solver.TimeTableSolver;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 import fr.univartois.cril.tablebay.repository.CoursePartRepository;
+import fr.univartois.cril.tablebay.repository.BlockedSlotRepository;
 import fr.univartois.cril.tablebay.repository.ScheduledCoursePartRepository;
 import fr.univartois.cril.tablebay.repository.RoomRepository;
 import fr.univartois.cril.tablebay.repository.TeacherRepository;
@@ -26,13 +28,16 @@ public class ScheduleController {
     private final TeacherRepository teacherRepository;
     private final RoomRepository roomRepository;
     private final ScheduledCoursePartRepository scheduledCoursePartRepository;
+    private final BlockedSlotRepository BlockedSlotRepository;
+
 
     
-    public ScheduleController(CoursePartRepository coursePartRepository, TeacherRepository teacherRepository, RoomRepository roomRepository, ScheduledCoursePartRepository scheduledCoursePartRepository) {
+    public ScheduleController(CoursePartRepository coursePartRepository, TeacherRepository teacherRepository, RoomRepository roomRepository, ScheduledCoursePartRepository scheduledCoursePartRepository, BlockedSlotRepository blockedSlotRepository) {
         this.coursePartRepository = coursePartRepository;
         this.teacherRepository = teacherRepository;
         this.roomRepository = roomRepository;
         this.scheduledCoursePartRepository = scheduledCoursePartRepository;
+        this.BlockedSlotRepository = blockedSlotRepository;
     }
     
     @PostMapping("/generate")
@@ -41,8 +46,12 @@ public class ScheduleController {
         List<Teacher> teachers = teacherRepository.findAll();
         List<Room> rooms = roomRepository.findAll();
         int maxSlotsPerWeek = 5 * TimeTableSolver.MAX_SLOT_PER_DAY;
+        List<BlockedSlot> blockedSlotEntities = BlockedSlotRepository.findAll();
+        List<Integer> blockedSlotIndexes = blockedSlotEntities.stream()
+        .map(BlockedSlot::getSlotIndex)
+        .toList();
 
-        TimeTableSolver solver = new TimeTableSolver(courseParts, teachers, rooms, maxSlotsPerWeek);
+        TimeTableSolver solver = new TimeTableSolver(courseParts, teachers, rooms, maxSlotsPerWeek, blockedSlotIndexes);
         solver.solve();
 
         List<ScheduledCoursePart> parts = solver.getAllScheduledParts();
@@ -55,16 +64,7 @@ public class ScheduleController {
     }
 
 
-    @GetMapping
-    public List<ScheduledCoursePart> generateSchedule() {
-        List<CoursePart> courseParts = coursePartRepository.findAll();
-        List<Teacher> teachers = teacherRepository.findAll();
-        List<Room> rooms = roomRepository.findAll();
-        int maxSlotsPerWeek = 5 * TimeTableSolver.MAX_SLOT_PER_DAY;
-        TimeTableSolver solver = new TimeTableSolver(courseParts, teachers, rooms, maxSlotsPerWeek);
-        solver.solve();
-        return solver.getAllScheduledParts();
-    }
+
     @GetMapping("/view")
     public List<ScheduleViewDTO> getStoredSchedule() {
         List<Room> rooms = roomRepository.findAll();

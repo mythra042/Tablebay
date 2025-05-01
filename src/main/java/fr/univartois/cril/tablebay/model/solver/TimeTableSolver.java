@@ -13,6 +13,7 @@ public class TimeTableSolver {
     private final List<Room> rooms;
     private final int maxSlotsPerWeek;
     public static final int MAX_SLOT_PER_DAY = 21;
+    private final List<Integer> blockedSlots;
 
     private Model model;
     private List<ScheduledCoursePart> allScheduledParts;
@@ -31,11 +32,12 @@ public class TimeTableSolver {
      * @param rooms List of available rooms
      * @param maxSlotsPerWeek Maximum number of time slots available per week
      */
-    public TimeTableSolver(List<CoursePart> courses, List<Teacher> teachers, List<Room> rooms, int maxSlotsPerWeek) {
+    public TimeTableSolver(List<CoursePart> courses, List<Teacher> teachers, List<Room> rooms, int maxSlotsPerWeek, List<Integer> blockedSlots) {
         this.courses = courses;
         this.teachers = teachers;
         this.rooms = rooms;
         this.maxSlotsPerWeek = maxSlotsPerWeek;
+        this.blockedSlots = blockedSlots;
     }
     /**
      * Initiates the solving process:
@@ -59,7 +61,7 @@ public class TimeTableSolver {
         coursePartsMap = new HashMap<>();
         
         // Initialize handlers
-        scheduledPartFactory = new ScheduledCoursePartFactory(model, rooms, maxSlotsPerWeek, MAX_SLOT_PER_DAY);
+        scheduledPartFactory = new ScheduledCoursePartFactory(model, rooms, maxSlotsPerWeek, MAX_SLOT_PER_DAY, blockedSlots);
         teacherHandler = new TeacherConstraintHandler(model, teachers);
         roomHandler = new RoomConstraintHandler(model);
         courseHandler = new CourseConstraintHandler(model);
