@@ -9,8 +9,6 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import java.time.DayOfWeek;
 
 @Entity
@@ -46,9 +44,9 @@ public class CoursePart {
 
     @ManyToOne
     private Course course;
-    @Transient
-    @JsonIgnore
-    private WeekAvailability availability;
+
+    @Embedded
+    private WeekAvailability availability = new WeekAvailability();
 
     public CoursePart() {}
 
@@ -134,6 +132,7 @@ public class CoursePart {
     public void setContiguous(boolean contiguous) {
         this.contiguous = contiguous;
     }
+
     public CoursePartOrder getOrder(){
         if(this.ordering==null){
             return CoursePartOrder.NONE;
