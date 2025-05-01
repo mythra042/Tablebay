@@ -6,20 +6,20 @@ import java.util.Map;
 
 public class AvailabilityDTO {
 
-    private Map<String, Availability> availabilities;
+    private Map<Integer, Availability> availabilities;
 
     public AvailabilityDTO() {
     }
 
-    public AvailabilityDTO(Map<String, Availability> availabilities) {
+    public AvailabilityDTO(Map<Integer, Availability> availabilities) {
         this.availabilities = availabilities;
     }
 
-    public Map<String, Availability> getAvailabilities() {
+    public Map<Integer, Availability> getAvailabilities() {
         return availabilities;
     }
 
-    public void setAvailabilities(Map<String, Availability> availabilities) {
+    public void setAvailabilities(Map<Integer, Availability> availabilities) {
         this.availabilities = availabilities;
     }
 }
