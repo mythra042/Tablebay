@@ -152,10 +152,13 @@ public class TeacherConstraintHandler {
                         IntVar startTime = session.getStartTime();
                         int duration = session.getCoursePart().getSlotDuration();
                         
+                        IntVar endTime = model.intVar("end_" + session.getCoursePart().toString() + "_" + i, 0, TimeTableSolver.MAX_SLOT_PER_DAY * 7);
+                        model.arithm(endTime, "=", startTime, "+", duration).post();
+                        
                         model.ifOnlyIf(
                             model.and(
                                 model.arithm(startTime, "<=", absoluteSlot),
-                                model.arithm(model.intOffsetView(startTime, duration), ">", absoluteSlot)
+                                model.arithm(endTime, ">", absoluteSlot)
                             ),
                             model.arithm(sessionAtSlot[i][slot], "=", 1)
                         );
