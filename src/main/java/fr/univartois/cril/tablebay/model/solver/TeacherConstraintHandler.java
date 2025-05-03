@@ -5,21 +5,21 @@ import org.chocosolver.solver.variables.IntVar;
 import org.chocosolver.solver.variables.BoolVar;
 import org.chocosolver.solver.variables.Task;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
-import fr.univartois.cril.tablebay.model.slots.Availability;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class TeacherConstraintHandler {
     private final Model model;
     private final List<Teacher> teachers;
+    private final int slotsPerDay;
 
     public TeacherConstraintHandler(Model model, List<Teacher> teachers) {
         this.model = model;
         this.teachers = teachers;
+        this.slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
     }
 
     public void sessionNoOverlap(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
@@ -30,6 +30,7 @@ public class TeacherConstraintHandler {
             teacherNoOverlap(sessions);
         }
     }
+    
     /**
      * Adds constraints to prevent a teacher from being scheduled for overlapping sessions
      * For each teacher, creates cumulative constraints to ensure they only teach one course at a time
@@ -69,7 +70,6 @@ public class TeacherConstraintHandler {
             }
             
             // For each session, constraint the corresponding day variable to 1 if a session is scheduled on that day
-            int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
             for (ScheduledCoursePart session : sessions) {
                 IntVar startTime = session.getStartTime();
                 for (int day = 0; day < 7; day++) {
@@ -93,6 +93,7 @@ public class TeacherConstraintHandler {
             model.sum(teachingDayIndicators, "=", totalTeachingDays).post();
         }
     }
+    
     /**
      * Gets all scheduled course parts assigned to a specific teacher
      * @param teacher The teacher to find sessions for
@@ -108,6 +109,7 @@ public class TeacherConstraintHandler {
         }
         return result;
     }
+    
     /**
      * Constraint about maximum number of gaps in a teacher's schedule per day
      * A gap is defined as a period where the teacher is available but not teaching,
@@ -120,145 +122,221 @@ public class TeacherConstraintHandler {
             int maxGaps = teacher.getMaxGaps();
             List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher, courses, coursePartsMap);
             
-            if (sessions.isEmpty() || maxGaps >= TimeTableSolver.MAX_SLOT_PER_DAY) {
+            if (sessions.isEmpty() || maxGaps >= slotsPerDay) {
                 continue;
             }
             
-            int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
-            
             for (int day = 0; day < 7; day++) {
-                List<ScheduledCoursePart> daySessions = new ArrayList<>();
-                for (ScheduledCoursePart session : sessions) {
-                    int dayStartSlot = day * slotsPerDay;
-                    int dayEndSlot = (day + 1) * slotsPerDay - 1;
-                    if (session.getStartTime().getLB() <= dayEndSlot && session.getStartTime().getUB() >= dayStartSlot) {
-                        daySessions.add(session);
-                    }
-                }
-                // If there is 0 or 1 course scheduled for this day, then we can skip because there wont be any gap
+                List<ScheduledCoursePart> daySessions = getSessionsForDay(sessions, day);
+                
+                // If there is 0 or 1 course scheduled for this day, then we can skip because there won't be any gap
                 if (daySessions.size() <= 1) {
                     continue;
                 }
                 
-                // sessionAtSlot represents teacher's schedule for this day
-                BoolVar[][] sessionAtSlot = new BoolVar[daySessions.size()][slotsPerDay];
-                for (int i = 0; i < daySessions.size(); i++) {
-                    ScheduledCoursePart session = daySessions.get(i);
-                    for (int slot = 0; slot < slotsPerDay; slot++) {
-                        int absoluteSlot = day * slotsPerDay + slot;
-                        sessionAtSlot[i][slot] = model.boolVar("teach_" + teacher.getName() + "_d" + day + "_s" + slot + "_c" + i);
-                        
-                        // Link this boolean to whether the session covers this slot
-                        IntVar startTime = session.getStartTime();
-                        int duration = session.getCoursePart().getSlotDuration();
-                        
-                        IntVar endTime = model.intVar("end_" + session.getCoursePart().toString() + "_" + i, 0, TimeTableSolver.MAX_SLOT_PER_DAY * 7);
-                        model.arithm(endTime, "=", startTime, "+", duration).post();
-                        
-                        model.ifOnlyIf(
-                            model.and(
-                                model.arithm(startTime, "<=", absoluteSlot),
-                                model.arithm(endTime, ">", absoluteSlot)
-                            ),
-                            model.arithm(sessionAtSlot[i][slot], "=", 1)
-                        );
-                    }
-                }
+                // Create teaching schedule variables for this day
+                BoolVar[] slotHasTeaching = createTeachingSchedule(teacher, daySessions, day);
                 
-                BoolVar[] slotHasTeaching = new BoolVar[slotsPerDay];
-                for (int slot = 0; slot < slotsPerDay; slot++) {
-                    slotHasTeaching[slot] = model.boolVar("has_teaching_" + teacher.getName() + "_d" + day + "_s" + slot);
-                    
-                    int absoluteSlot = day * slotsPerDay + slot;
-                    boolean isAvailable = teacher.isAvailableForCourse(absoluteSlot);
-                    
-                    if (!isAvailable) {
-                        model.arithm(slotHasTeaching[slot], "=", 0).post();
-                        continue;
-                    }
-                    
-                    BoolVar[] sessionVarsForSlot = new BoolVar[daySessions.size()];
-                    for (int i = 0; i < daySessions.size(); i++) {
-                        sessionVarsForSlot[i] = sessionAtSlot[i][slot];
-                    }
-                    
-                    model.max(slotHasTeaching[slot], sessionVarsForSlot).post();
-                }
+                // Find all valid teaching spans
+                List<BoolVar> teachingSpans = findTeachingSpans(teacher, slotHasTeaching, day);
                 
-                List<BoolVar> hasTeachingSpans = new ArrayList<>();
-                for (int start = 0; start < slotsPerDay; start++) {
-                    for (int end = start; end < slotsPerDay; end++) {
-                        BoolVar spanHasTeachingAtStart = model.boolVar();
-                        BoolVar spanHasTeachingAtEnd = model.boolVar();
-                        
-                        model.arithm(slotHasTeaching[start], "=", 1).reifyWith(spanHasTeachingAtStart);
-                        model.arithm(slotHasTeaching[end], "=", 1).reifyWith(spanHasTeachingAtEnd);
-                        
-                        BoolVar validSpan = model.boolVar("span_" + teacher.getName() + "_d" + day + "_" + start + "_" + end);
-                        model.and(spanHasTeachingAtStart, spanHasTeachingAtEnd).reifyWith(validSpan);
-                        
-                        if (!validSpan.isInstantiatedTo(0)) {
-                            hasTeachingSpans.add(validSpan);
-                        }
-                    }
-                }
-                
-                if (hasTeachingSpans.isEmpty()) {
+                if (teachingSpans.isEmpty()) {
                     continue;
                 }
                 
-                // For each valid span, count the gaps
-                List<IntVar> gapCounts = new ArrayList<>();
-                for (BoolVar span : hasTeachingSpans) {
-                    if (span.isInstantiatedTo(0)) continue;
-                    
-                    int spanStart = -1;
-                    int spanEnd = -1;
-                    String name = span.getName();
-                    
-                    String[] parts = name.split("_");
-                    spanStart = Integer.parseInt(parts[parts.length - 2]);
-                    spanEnd = Integer.parseInt(parts[parts.length - 1]);
-                    
-                    // If span is too short for gaps, skip
-                    if (spanEnd - spanStart <= 1) continue;
-                    
-                    // Count gaps in this span
-                    IntVar[] gapVars = new IntVar[spanEnd - spanStart - 1];
-                    for (int slot = spanStart + 1; slot < spanEnd; slot++) {
-                        int absoluteSlot = day * slotsPerDay + slot;
-                        boolean isAvailable = teacher.isAvailableForCourse(absoluteSlot);
-                        
-                        if (!isAvailable) {
-                            gapVars[slot - spanStart - 1] = model.intVar(0); // Not available = not a gap
-                        } else {
-                            BoolVar isGap = model.boolVar();
-                            model.arithm(slotHasTeaching[slot], "=", 0).reifyWith(isGap);
-                            gapVars[slot - spanStart - 1] = isGap;
-                        }
-                    }
-                    
-                    // Calculate total gaps for this span
-                    IntVar spanGapCount = model.intVar("gaps_" + teacher.getName() + "_d" + day + "_s" + spanStart + "_e" + spanEnd, 0, maxGaps);
-                    model.ifThen(
-                        model.arithm(span, "=", 1),
-                        model.sum(gapVars, "=", spanGapCount)
-                    );
-                    
-                    // Add this span's gap count to the list
-                    gapCounts.add(spanGapCount);
-                }
-                
-                // Get the maximum gap count across all spans
-                if (!gapCounts.isEmpty()) {
-                    IntVar maxGapCount = model.intVar("max_gaps_" + teacher.getName() + "_d" + day, 0, maxGaps);
-                    model.max(maxGapCount, gapCounts.toArray(new IntVar[0])).post();
-                    
-                    // Final constraint: max gap count must not exceed maxGaps
-                    model.arithm(maxGapCount, "<=", maxGaps).post();
-                }
+                // For each valid span, constrain the number of gaps
+                applyGapConstraints(teacher, slotHasTeaching, teachingSpans, day, maxGaps);
             }
         }
     }
-
+    
+    /**
+     * Gets all sessions for a given day
+     */
+    private List<ScheduledCoursePart> getSessionsForDay(List<ScheduledCoursePart> sessions, int day) {
+        List<ScheduledCoursePart> daySessions = new ArrayList<>();
+        int dayStartSlot = day * slotsPerDay;
+        int dayEndSlot = (day + 1) * slotsPerDay - 1;
+        
+        for (ScheduledCoursePart session : sessions) {
+            if (session.getStartTime().getLB() <= dayEndSlot && 
+                session.getStartTime().getUB() >= dayStartSlot) {
+                daySessions.add(session);
+            }
+        }
+        
+        return daySessions;
+    }
+    
+    /**
+     * Creates teaching schedule variables for each slot in a day
+     */
+    private BoolVar[] createTeachingSchedule(Teacher teacher, List<ScheduledCoursePart> daySessions, int day) {
+        // sessionAtSlot represents if each session is active at each slot
+        BoolVar[][] sessionAtSlot = new BoolVar[daySessions.size()][slotsPerDay];
+        
+        // Create session slot variables and link them to session times
+        for (int i = 0; i < daySessions.size(); i++) {
+            createSessionSlotVariables(teacher, daySessions.get(i), sessionAtSlot[i], day, i);
+        }
+        
+        // Create teaching schedule
+        BoolVar[] slotHasTeaching = new BoolVar[slotsPerDay];
+        for (int slot = 0; slot < slotsPerDay; slot++) {
+            slotHasTeaching[slot] = model.boolVar("has_teaching_" + teacher.getName() + "_d" + day + "_s" + slot);
+            
+            int absoluteSlot = day * slotsPerDay + slot;
+            boolean isAvailable = teacher.isAvailableForCourse(absoluteSlot);
+            
+            if (!isAvailable) {
+                model.arithm(slotHasTeaching[slot], "=", 0).post();
+                continue;
+            }
+            
+            // A slot has teaching if any session covers it
+            BoolVar[] sessionVarsForSlot = new BoolVar[daySessions.size()];
+            for (int i = 0; i < daySessions.size(); i++) {
+                sessionVarsForSlot[i] = sessionAtSlot[i][slot];
+            }
+            
+            model.max(slotHasTeaching[slot], sessionVarsForSlot).post();
+        }
+        
+        return slotHasTeaching;
+    }
+    
+    /**
+     * Creates variables for when a session is active in each slot
+     */
+    private void createSessionSlotVariables(Teacher teacher, ScheduledCoursePart session, 
+                                           BoolVar[] sessionSlots, int day, int sessionIndex) {
+        for (int slot = 0; slot < slotsPerDay; slot++) {
+            int absoluteSlot = day * slotsPerDay + slot;
+            sessionSlots[slot] = model.boolVar("teach_" + teacher.getName() + "_d" + day + 
+                                              "_s" + slot + "_c" + sessionIndex);
+            
+            // Link this boolean to whether the session covers this slot
+            IntVar startTime = session.getStartTime();
+            int duration = session.getCoursePart().getSlotDuration();
+            
+            IntVar endTime = model.intVar("end_" + session.getCoursePart().toString() + "_" + sessionIndex, 
+                                         0, TimeTableSolver.MAX_SLOT_PER_DAY * 7);
+            model.arithm(endTime, "=", startTime, "+", duration).post();
+            
+            model.ifOnlyIf(
+                model.and(
+                    model.arithm(startTime, "<=", absoluteSlot),
+                    model.arithm(endTime, ">", absoluteSlot)
+                ),
+                model.arithm(sessionSlots[slot], "=", 1)
+            );
+        }
+    }
+    
+    /**
+     * Identifies all spans where teaching occurs at both start and end
+     */
+    private List<BoolVar> findTeachingSpans(Teacher teacher, BoolVar[] slotHasTeaching, int day) {
+        List<BoolVar> teachingSpans = new ArrayList<>();
+        
+        for (int start = 0; start < slotsPerDay; start++) {
+            for (int end = start + 1; end < slotsPerDay; end++) {
+                BoolVar spanHasTeachingAtStart = model.boolVar();
+                BoolVar spanHasTeachingAtEnd = model.boolVar();
+                
+                model.arithm(slotHasTeaching[start], "=", 1).reifyWith(spanHasTeachingAtStart);
+                model.arithm(slotHasTeaching[end], "=", 1).reifyWith(spanHasTeachingAtEnd);
+                
+                BoolVar validSpan = model.boolVar("span_" + teacher.getName() + "_d" + day + 
+                                                 "_" + start + "_" + end);
+                model.and(spanHasTeachingAtStart, spanHasTeachingAtEnd).reifyWith(validSpan);
+                
+                if (!validSpan.isInstantiatedTo(0)) {
+                    teachingSpans.add(validSpan);
+                }
+            }
+        }
+        
+        return teachingSpans;
+    }
+    
+    /**
+     * Applies constraints on the number of gaps within teaching spans
+     */
+    private void applyGapConstraints(Teacher teacher, BoolVar[] slotHasTeaching, 
+                                    List<BoolVar> teachingSpans, int day, int maxGaps) {
+        List<IntVar> gapCounts = new ArrayList<>();
+        
+        for (BoolVar span : teachingSpans) {
+            // Extract span boundaries from variable name
+            int[] boundaries = extractSpanBoundaries(span.getName());
+            int spanStart = boundaries[0];
+            int spanEnd = boundaries[1];
+            
+            // If span is too short for gaps, skip
+            if (span.isInstantiatedTo(0) || spanEnd - spanStart <= 1) {
+                continue;
+            }
+            
+            // Count gaps in this span
+            IntVar spanGapCount = countGapsInSpan(teacher, slotHasTeaching, span, 
+                                                spanStart, spanEnd, day, maxGaps);
+            
+            // Add this span's gap count to the list
+            gapCounts.add(spanGapCount);
+        }
+        
+        // Apply final constraint on maximum gaps if we have any spans
+        if (!gapCounts.isEmpty()) {
+            IntVar maxGapCount = model.intVar("max_gaps_" + teacher.getName() + "_d" + day, 0, maxGaps);
+            model.max(maxGapCount, gapCounts.toArray(new IntVar[0])).post();
+            
+            // Final constraint: max gap count must not exceed maxGaps
+            model.arithm(maxGapCount, "<=", maxGaps).post();
+        }
+    }
+    
+    /**
+     * Extracts span start and end from variable name
+     */
+    private int[] extractSpanBoundaries(String spanName) {
+        String[] parts = spanName.split("_");
+        int spanStart = Integer.parseInt(parts[parts.length - 2]);
+        int spanEnd = Integer.parseInt(parts[parts.length - 1]);
+        return new int[]{spanStart, spanEnd};
+    }
+    
+    /**
+     * Counts gaps in a teaching span
+     */
+    private IntVar countGapsInSpan(Teacher teacher, BoolVar[] slotHasTeaching, BoolVar span, 
+                                  int spanStart, int spanEnd, int day, int maxGaps) {
+        // Count gaps in this span
+        IntVar[] gapVars = new IntVar[spanEnd - spanStart - 1];
+        
+        for (int slot = spanStart + 1; slot < spanEnd; slot++) {
+            int slotIndex = slot - spanStart - 1;
+            int absoluteSlot = day * slotsPerDay + slot;
+            boolean isAvailable = teacher.isAvailableForCourse(absoluteSlot);
+            
+            if (!isAvailable) {
+                gapVars[slotIndex] = model.intVar(0); // Not available = not a gap
+            } else {
+                BoolVar isGap = model.boolVar();
+                model.arithm(slotHasTeaching[slot], "=", 0).reifyWith(isGap);
+                gapVars[slotIndex] = isGap;
+            }
+        }
+        
+        // Calculate total gaps for this span
+        IntVar spanGapCount = model.intVar("gaps_" + teacher.getName() + "_d" + day + 
+                                          "_s" + spanStart + "_e" + spanEnd, 0, maxGaps);
+        
+        model.ifThen(
+            model.arithm(span, "=", 1),
+            model.sum(gapVars, "=", spanGapCount)
+        );
+        
+        return spanGapCount;
+    }
 }

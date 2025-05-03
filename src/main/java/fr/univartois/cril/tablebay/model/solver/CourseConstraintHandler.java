@@ -8,6 +8,7 @@ import fr.univartois.cril.tablebay.model.course.Course;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.course.CoursePartOrder;
 
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,9 +17,11 @@ import java.util.Comparator;
 
 public class CourseConstraintHandler {
     private final Model model;
+    private final int maxPossibleSlot;
 
     public CourseConstraintHandler(Model model) {
         this.model = model;
+        this.maxPossibleSlot = TimeTableSolver.MAX_SLOT_PER_DAY * 7;
     }
 
     public void addNonOverlapConstraints(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
@@ -69,14 +72,36 @@ public class CourseConstraintHandler {
         }
     }
 
-    /**
+     /**
      * Adds constraints to enforce the order between different parts of the same course.
      * This method ensures that course parts with lower order values  
      * are scheduled before parts with higher order values
      * @param courses List of course parts to be scheduled
      * @param coursePartsMap Mapping between course parts and their scheduled sessions
-    */
+     */
     public void addCoursePartOrderConstraints(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+        // Group course parts by their main course
+        Map<Course, List<CoursePart>> coursePartsPerCourse = groupCoursePartsByCourse(courses);
+        
+        // For each course, enforce ordering of its parts
+        for (Map.Entry<Course, List<CoursePart>> entry : coursePartsPerCourse.entrySet()) {
+            List<CoursePart> courseParts = entry.getValue();
+            
+            // Get parts with defined ordering
+            List<CoursePart> orderedParts = getPartsWithOrder(courseParts);
+            
+            // Sort parts by their order value
+            sortCoursePartsByOrder(orderedParts);
+            
+            // Apply ordering constraints
+            applyOrderConstraints(orderedParts, courseParts, coursePartsMap);
+        }
+    }
+
+    /**
+     * Groups course parts by their parent course
+     */
+    private Map<Course, List<CoursePart>> groupCoursePartsByCourse(List<CoursePart> courses) {
         Map<Course, List<CoursePart>> coursePartsPerCourse = new HashMap<>();
         
         for (CoursePart part : courses) {
@@ -86,43 +111,67 @@ public class CourseConstraintHandler {
             }
         }
         
-        for (Map.Entry<Course, List<CoursePart>> entry : coursePartsPerCourse.entrySet()) {
-            List<CoursePart> courseParts = entry.getValue();
-            List<CoursePart> orderedParts = new ArrayList<>();
-            
-            for (CoursePart part : courseParts) {
-                if (part.getOrder() != CoursePartOrder.NONE) {
-                    orderedParts.add(part);
-                }
+        return coursePartsPerCourse;
+    }
+
+    /**
+     * Filters course parts to only those with a defined order
+     */
+    private List<CoursePart> getPartsWithOrder(List<CoursePart> courseParts) {
+        List<CoursePart> orderedParts = new ArrayList<>();
+        
+        for (CoursePart part : courseParts) {
+            if (part.getOrder() != CoursePartOrder.NONE) {
+                orderedParts.add(part);
             }
+        }
+        
+        return orderedParts;
+    }
+
+    /**
+     * Sorts course parts by their order value
+     */
+    private void sortCoursePartsByOrder(List<CoursePart> orderedParts) {
+        Collections.sort(orderedParts, 
+            Comparator.comparingInt(part -> part.getOrder().getValue()));
+    }
+
+    /**
+     * Apply ordering constraints between course parts
+     */
+    private void applyOrderConstraints(List<CoursePart> orderedParts, List<CoursePart> allParts, 
+                                     Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+        for (int i = 0; i < orderedParts.size(); i++) {
+            CoursePart currentPart = orderedParts.get(i);
             
-            orderedParts.sort(Comparator.comparingInt(part -> part.getOrder().getValue()));
-            
-            for (int i = 0; i < orderedParts.size(); i++) {
-                CoursePart currentPart = orderedParts.get(i);
+            for (CoursePart otherPart : allParts) {
+                // Skip self-comparison
+                if (currentPart == otherPart) {
+                    continue;
+                }
                 
-                for (CoursePart otherPart : courseParts) {
-                    if (currentPart == otherPart){ 
-                        continue;
-                    }
-                    if (otherPart.getOrder() == CoursePartOrder.NONE || 
-                        otherPart.getOrder().getValue() > currentPart.getOrder().getValue()) {
-                        
-                        enforceOrder(currentPart, otherPart, coursePartsMap);
-                    }
+                // If the other part should come after the current part
+                if (shouldComeAfter(currentPart, otherPart)) {
+                    enforceOrder(currentPart, otherPart, coursePartsMap);
                 }
             }
         }
     }
 
     /**
-     * Enforces a precedence constraint between two course parts.
-     * This method ensures that all sessions of part2 start after all sessions of part1 have finished.
-     * @param part1 The course part that must precede
-     * @param part2 The course part that must follow
-     * @param coursePartsMap Mapping between course parts and their scheduled sessions
+     * Determines if otherPart should be scheduled after currentPart
      */
-    private void enforceOrder(CoursePart part1, CoursePart part2, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+    private boolean shouldComeAfter(CoursePart currentPart, CoursePart otherPart) {
+        return otherPart.getOrder() == CoursePartOrder.NONE || 
+               otherPart.getOrder().getValue() > currentPart.getOrder().getValue();
+    }
+
+    /**
+     * Enforces that part2 must be scheduled after part1 has completed
+     */
+    private void enforceOrder(CoursePart part1, CoursePart part2, 
+                            Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         List<ScheduledCoursePart> sessions1 = coursePartsMap.get(part1);
         List<ScheduledCoursePart> sessions2 = coursePartsMap.get(part2);
         
@@ -130,24 +179,36 @@ public class CourseConstraintHandler {
             return;
         }
     
-        int maxPossibleSlot = TimeTableSolver.MAX_SLOT_PER_DAY * 7;
+        // Find the latest end time of part1 sessions
+        IntVar latestEnd = calculateLatestEndTime(part1, sessions1);
         
-        IntVar latestEnd = null;
-        for (ScheduledCoursePart session1 : sessions1) {
-            IntVar end = model.intVar("end_" + session1.getCoursePart().toString(), 0, maxPossibleSlot);
-            model.arithm(end, "=", session1.getStartTime(), "+", part1.getSlotDuration()).post();
-            
-            if (latestEnd == null) {
-                latestEnd = end;
-            } else {
-                IntVar max = model.intVar("max_end", 0, maxPossibleSlot);
-                model.max(max, new IntVar[] {latestEnd, end}).post();
-                latestEnd = max;
-            }
-        }
-        
+        // Make sure all sessions of part2 start after the latest end time of part1
         for (ScheduledCoursePart session2 : sessions2) {
             model.arithm(session2.getStartTime(), ">=", latestEnd).post();
         }
+    }
+
+    /**
+     * Calculates the latest end time for a set of sessions
+     */
+    private IntVar calculateLatestEndTime(CoursePart part, List<ScheduledCoursePart> sessions) {
+        if (sessions.size() == 1) {
+            IntVar end = model.intVar("end_" + part.toString(), 0, maxPossibleSlot);
+            model.arithm(end, "=", sessions.get(0).getStartTime(), "+", part.getSlotDuration()).post();
+            return end;
+        }
+        
+        // Create variables for the end time of each session
+        List<IntVar> endTimes = new ArrayList<>();
+        for (ScheduledCoursePart session : sessions) {
+            IntVar end = model.intVar("end_" + session.getCoursePart().toString(), 0, maxPossibleSlot);
+            model.arithm(end, "=", session.getStartTime(), "+", part.getSlotDuration()).post();
+            endTimes.add(end);
+        }
+        
+        // Find the maximum end time
+        IntVar maxEnd = model.intVar("max_end_" + part.toString(), 0, maxPossibleSlot);
+        model.max(maxEnd, endTimes.toArray(new IntVar[0])).post();
+        return maxEnd;
     }
 }
