@@ -19,9 +19,17 @@ public class ScheduledCoursePart {
 
     @ManyToOne
     private CoursePart coursePart;
-    private List<Room> compatibleRooms = new ArrayList<>();
     private int computedSlot;
     private int computedRoom;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "scheduled_course_part_room",
+        joinColumns = @JoinColumn(name = "scheduled_course_part_id"),
+        inverseJoinColumns = @JoinColumn(name = "room_id")
+    )
+    private List<Room> compatibleRooms = new ArrayList<>();
+    
 
     @Transient
     @JsonIgnore
@@ -30,9 +38,19 @@ public class ScheduledCoursePart {
     @Transient
     @JsonIgnore
     private IntVar roomIndex;
-    private final List<StudentGroup> groups = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "scheduled_course_part_student_group",
+        joinColumns = @JoinColumn(name = "scheduled_course_part_id"),
+        inverseJoinColumns = @JoinColumn(name = "student_group_id")
+    )
+    private List<StudentGroup> groups = new ArrayList<>();
+    
+
     public ScheduledCoursePart() {
     }
+
 
     public ScheduledCoursePart(CoursePart coursePart, IntVar startTime, IntVar roomIndex,List<Room> compatibleRooms) {
         this.coursePart = coursePart;
