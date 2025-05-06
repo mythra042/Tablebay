@@ -5,6 +5,7 @@ import fr.univartois.cril.tablebay.model.slots.WeekAvailability;
 import fr.univartois.cril.tablebay.model.slots.Availability;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 import fr.univartois.cril.tablebay.model.group.StudentGroup;
+import fr.univartois.cril.tablebay.model.week.Week;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -54,6 +55,10 @@ public class CoursePart {
     @ManyToOne
     private Course course;
 
+    @ManyToOne
+    private Week week;
+
+
     @Embedded
     private WeekAvailability availability = new WeekAvailability();
 
@@ -89,6 +94,15 @@ public class CoursePart {
     public void setSlotDuration(int slotDuration) {
         this.slotDuration = slotDuration;
     }
+
+    public Week getWeek() {
+        return week;
+    }
+    
+    public void setWeek(Week week) {
+        this.week = week;
+    }
+    
 
     public int getNbSlots() {
         return nbSlots;

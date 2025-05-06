@@ -1,7 +1,6 @@
 package fr.univartois.cril.tablebay.controller;
 
 import fr.univartois.cril.tablebay.model.course.Course;
-import fr.univartois.cril.tablebay.repository.CoursePartRepository;
 import fr.univartois.cril.tablebay.repository.CourseRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
@@ -15,7 +14,7 @@ public class CourseController {
 
     private final CourseRepository courseRepository;
 
-    public CourseController(CourseRepository courseRepository, CoursePartRepository coursePartRepository) {
+    public CourseController(CourseRepository courseRepository) {
         this.courseRepository = courseRepository;
     }
 

@@ -20,8 +20,7 @@ public class AvailabilityController {
 
     private final TeacherRepository teacherRepository;
 
-    // 🔁 Assure-toi que cette valeur correspond bien à ta config solveur
-    private static final int maxSlotPerDay = 8;
+    private static final int MAX_SLOT_PER_DAY = 8;
 
     public AvailabilityController(TeacherRepository teacherRepository) {
         this.teacherRepository = teacherRepository;
@@ -38,8 +37,8 @@ public class AvailabilityController {
         WeekAvailability week = teacher.getAvailability();
 
         for (DayOfWeek day : DayOfWeek.values()) {
-            for (int i = 0; i < maxSlotPerDay; i++) {
-                int globalSlot = (day.getValue() - 1) * maxSlotPerDay + i;
+            for (int i = 0; i < MAX_SLOT_PER_DAY; i++) {
+                int globalSlot = (day.getValue() - 1) * MAX_SLOT_PER_DAY + i;
                 map.put(globalSlot, week.get(day).getAvailability(i));
             }
         }
@@ -57,8 +56,8 @@ public class AvailabilityController {
         WeekAvailability week = teacher.getAvailability();
 
         dto.getAvailabilities().forEach((slotIndex, availability) -> {
-            int dayIndex = slotIndex / maxSlotPerDay;
-            int indexInDay = slotIndex % maxSlotPerDay;
+            int dayIndex = slotIndex / MAX_SLOT_PER_DAY;
+            int indexInDay = slotIndex % MAX_SLOT_PER_DAY;
             DayOfWeek day = DayOfWeek.of(dayIndex + 1);
             week.get(day).setAvailability(indexInDay, availability);
         });
@@ -78,8 +77,8 @@ public class AvailabilityController {
         List<AvailabilityViewDTO> result = new java.util.ArrayList<>();
 
         for (DayOfWeek day : DayOfWeek.values()) {
-            for (int i = 0; i < maxSlotPerDay; i++) {
-                int slotIndex = (day.getValue() - 1) * maxSlotPerDay + i;
+            for (int i = 0; i < MAX_SLOT_PER_DAY; i++) {
+                int slotIndex = (day.getValue() - 1) * MAX_SLOT_PER_DAY + i;
                 Availability availability = week.get(day).getAvailability(i);
 
                 int hour = 8 + (i / 2);

@@ -1,6 +1,5 @@
 package fr.univartois.cril.tablebay.model.teacher;
 
-import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.slots.Availability;
 import fr.univartois.cril.tablebay.model.slots.DayAvailability;
 import fr.univartois.cril.tablebay.model.slots.WeekAvailability;

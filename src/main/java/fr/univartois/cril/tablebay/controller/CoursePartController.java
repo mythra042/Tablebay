@@ -6,8 +6,10 @@ import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.room.Room;
 import fr.univartois.cril.tablebay.repository.CoursePartRepository;
 import fr.univartois.cril.tablebay.repository.RoomRepository;
+import fr.univartois.cril.tablebay.service.WeekValidator;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +21,9 @@ public class CoursePartController {
 
     private final CoursePartRepository coursePartRepository;
     private final RoomRepository roomRepository;
+
+    @Autowired
+    private WeekValidator weekValidator;
 
     public CoursePartController(CoursePartRepository coursePartRepository, RoomRepository roomRepository) {
         this.coursePartRepository = coursePartRepository;
@@ -50,6 +55,8 @@ public class CoursePartController {
         }
 
         CoursePart cp = optionalCp.get();
+        weekValidator.checkNotLocked(cp.getWeek());
+
         List<Room> rooms = roomRepository.findAllById(roomIds);
         cp.setCompatibleRooms(rooms);
         coursePartRepository.save(cp);
@@ -63,9 +70,10 @@ public class CoursePartController {
         if (cpOptional.isEmpty()) return ResponseEntity.notFound().build();
 
         CoursePart cp = cpOptional.get();
-        var availability = cp.getAvailability();
+        weekValidator.checkNotLocked(cp.getWeek());
 
-        int maxSlotPerDay = 20; // ⚠️ adapte cette valeur à ton système
+        var availability = cp.getAvailability();
+        int maxSlotPerDay = 20;
         dto.getAvailabilities().forEach((slotIndex, value) -> {
             int dayIndex = slotIndex / maxSlotPerDay;
             int indexInDay = slotIndex % maxSlotPerDay;
@@ -105,6 +113,4 @@ public class CoursePartController {
 
         return ResponseEntity.ok(result);
     }
-
-
 }
