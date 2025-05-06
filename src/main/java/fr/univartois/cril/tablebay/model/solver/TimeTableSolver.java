@@ -54,6 +54,7 @@ public class TimeTableSolver {
     public void solve() {
         initializeModel();
         createScheduledCourseParts();
+        buildGroupMap(); // Important: Build the group map BEFORE applying constraints
         applyAllConstraints();
         solveAndDisplayResults();
     }
@@ -89,81 +90,112 @@ public class TimeTableSolver {
         }
     }
     
+    /**
+     * Builds a mapping of student groups to their scheduled sessions.
+     * This must be done before applying constraints to ensure all groups have
+     * their sessions properly tracked for non-overlap constraints.
+     */
     private void buildGroupMap() {
         groupMap.clear();
         
+        // First, initialize the map with all groups
+        initializeAllGroups();
+        
+        // Then map direct course assignments
+        mapDirectCourseAssignments();
+        
+        // Finally, propagate sessions up and down the hierarchy
+        propagateSessionsThroughHierarchy();
+    }
+
+    /**
+     * Initialize all groups in the scheduling problem
+     */
+    private void initializeAllGroups() {
+        // Add all explicitly mentioned groups
         for (CoursePart cp : courses) {
             if (cp.getGroups() != null) {
                 for (StudentGroup group : cp.getGroups()) {
-                    if (!groupMap.containsKey(group)) {
-                        groupMap.put(group, new ArrayList<>());
-                    }
-                    
-                    addChildGroupsToMap(group);
+                    addGroupAndAllDescendants(group);
                 }
             }
         }
+    }
+    
+    /**
+     * Add a group and all its descendants to the group map
+     */
+    private void addGroupAndAllDescendants(StudentGroup group) {
+        if (!groupMap.containsKey(group)) {
+            groupMap.put(group, new ArrayList<>());
+        }
         
+        // Add all child groups recursively
+        if (group.getChildGroups() != null) {
+            for (StudentGroup child : group.getChildGroups()) {
+                addGroupAndAllDescendants(child);
+            }
+        }
+    }
+    
+    /**
+     * Map direct course assignments to groups
+     */
+    private void mapDirectCourseAssignments() {
         for (CoursePart cp : courses) {
             List<ScheduledCoursePart> sessions = coursePartsMap.get(cp);
+            
             if (sessions != null && cp.getGroups() != null) {
                 for (ScheduledCoursePart session : sessions) {
-                    for (StudentGroup group : cp.getGroups()) {
-                        // Add the session to this group if it's explicitly assignedw²
-                        if (session.getGroups().contains(group)) {
-                            List<ScheduledCoursePart> groupSessions = groupMap.get(group);
-                            if (groupSessions != null && !groupSessions.contains(session)) {
-                                groupSessions.add(session);
-                            }
+                    // Add this session to all groups it's directly assigned to
+                    for (StudentGroup group : session.getGroups()) {
+                        List<ScheduledCoursePart> groupSessions = groupMap.get(group);
+                        if (groupSessions != null && !groupSessions.contains(session)) {
+                            groupSessions.add(session);
                         }
                     }
                 }
             }
         }
-        
-        propagateSessionsToChildGroups();
     }
     
     /**
-     * Recursively adds all child groups to the group map
-     * @param group The parent group
+     * Propagate sessions through the group hierarchy in both directions
+     * - Parent groups share their sessions with child groups
+     * - Child groups bubble up their sessions to parent groups
      */
-    private void addChildGroupsToMap(StudentGroup group) {
-        if (group.getChildGroups() != null) {
-            for (StudentGroup childGroup : group.getChildGroups()) {
-                if (!groupMap.containsKey(childGroup)) {
-                    groupMap.put(childGroup, new ArrayList<>());
-                }
-                // Recursively handle child groups of this child
-                addChildGroupsToMap(childGroup);
-            }
-        }
+    private void propagateSessionsThroughHierarchy() {
+        boolean changed;
+        do {
+            changed = false;
+            
+            // Pass 1: Propagate down from parents to children
+            changed |= propagateSessionsDownward();
+            
+            // Pass 2: Propagate up from children to parents
+            changed |= propagateSessionsUpward();
+            
+        } while (changed);
     }
     
     /**
-     * Propagates sessions from parent groups to their child groups
-     * This ensures that TD groups have their CM sessions and TP groups have both CM and TD sessions
+     * Propagate sessions from parent groups down to their children
+     * @return true if any changes were made
      */
-    private void propagateSessionsToChildGroups() {
-        // Get all groups that have children
-        List<StudentGroup> groupsWithChildren = new ArrayList<>();
-        for (StudentGroup group : groupMap.keySet()) {
-            if (group.getChildGroups() != null && !group.getChildGroups().isEmpty()) {
-                groupsWithChildren.add(group);
-            }
-        }
+    private boolean propagateSessionsDownward() {
+        boolean changed = false;
         
-        // For each parent group, propagate its sessions to its children
-        for (StudentGroup parentGroup : groupsWithChildren) {
-            List<ScheduledCoursePart> parentSessions = groupMap.get(parentGroup);
-            if (parentSessions != null && !parentSessions.isEmpty()) {
+        for (StudentGroup parentGroup : groupMap.keySet()) {
+            if (parentGroup.getChildGroups() != null && !parentGroup.getChildGroups().isEmpty()) {
+                List<ScheduledCoursePart> parentSessions = groupMap.get(parentGroup);
+                
                 for (StudentGroup childGroup : parentGroup.getChildGroups()) {
                     List<ScheduledCoursePart> childSessions = groupMap.get(childGroup);
                     if (childSessions != null) {
-                        // Add parent sessions to child if not already present
                         for (ScheduledCoursePart session : parentSessions) {
                             if (!childSessions.contains(session)) {
                                 childSessions.add(session);
+                                changed = true;
                             }
                         }
                     }
@@ -171,32 +203,34 @@ public class TimeTableSolver {
             }
         }
         
-        // Check if there are any groups with children that now have new sessions,
-        // and if so, propagate those new sessions further down the hierarchy
-        boolean changed = true;
-        while (changed) {
-            changed = false;
-            for (StudentGroup parentGroup : groupsWithChildren) {
-                List<ScheduledCoursePart> parentSessions = new ArrayList<>(groupMap.get(parentGroup));
-                for (StudentGroup childGroup : parentGroup.getChildGroups()) {
-                    List<ScheduledCoursePart> childSessions = groupMap.get(childGroup);
-                    int sizeBefore = childSessions.size();
-                    
-                    // Add any parent sessions not already in child
-                    for (ScheduledCoursePart session : parentSessions) {
-                        if (!childSessions.contains(session)) {
-                            childSessions.add(session);
-                        }
-                    }
-                    
-                    if (childSessions.size() > sizeBefore) {
+        return changed;
+    }
+    
+    /**
+     * Propagate sessions from child groups up to their parents
+     * This ensures that parent groups are aware of all sessions involving their children
+     * @return true if any changes were made
+     */
+    private boolean propagateSessionsUpward() {
+        boolean changed = false;
+        
+        for (StudentGroup group : groupMap.keySet()) {
+            StudentGroup parentGroup = group.getParentGroup();
+            if (parentGroup != null && groupMap.containsKey(parentGroup)) {
+                List<ScheduledCoursePart> childSessions = groupMap.get(group);
+                List<ScheduledCoursePart> parentSessions = groupMap.get(parentGroup);
+                
+                for (ScheduledCoursePart session : childSessions) {
+                    if (!parentSessions.contains(session)) {
+                        parentSessions.add(session);
                         changed = true;
                     }
                 }
             }
         }
+        
+        return changed;
     }
-
 
     private void applyAllConstraints() {
         // Course constraints
@@ -211,7 +245,7 @@ public class TimeTableSolver {
         // Room constraints
         roomHandler.roomsNoOverlap(allScheduledParts);
 
-        // Group constraints
+        // Group constraints - using the built groupMap
         groupHandler.addGroupHierarchyConstraints(courses, coursePartsMap, groupMap);
         groupHandler.addGroupNonOverlapConstraints(courses, coursePartsMap, groupMap);
     }
@@ -226,8 +260,6 @@ public class TimeTableSolver {
         if (solver.solve()) {
             System.out.println("Sat!");
             
-            // Build the group map after solving
-            buildGroupMap();
             
             timetableDisplayer.displayTeachersTimetables(teachers, courses, coursePartsMap);
             timetableDisplayer.displayRoomsTimetables(allScheduledParts);

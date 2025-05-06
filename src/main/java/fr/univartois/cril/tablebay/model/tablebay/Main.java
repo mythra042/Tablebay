@@ -24,25 +24,20 @@ public class Main {
 
         // Create availabilities
         WeekAvailability weekAvailability1 = WeekAvailability.newRegularWeek(slotsPerDay);
-        weekAvailability1.setWeekendsUnavailable();
+        //weekAvailability1.setWeekendsUnavailable();
         WeekAvailability weekAvailability2 = WeekAvailability.newRegularWeek(slotsPerDay);
-        weekAvailability2.setWeekendsUnavailable();
+        //weekAvailability2.setWeekendsUnavailable();
 
         DayAvailability monday = weekAvailability1.get(DayOfWeek.MONDAY);
-        monday.setAllAvailability(Availability.UNAVAILABLE);
+        //monday.setAllAvailability(Availability.UNAVAILABLE);
         DayAvailability tuesday = weekAvailability1.get(DayOfWeek.TUESDAY);
-        tuesday.setAllAvailability(Availability.UNAVAILABLE);
+        //tuesday.setAllAvailability(Availability.UNAVAILABLE);
         DayAvailability wednesday = weekAvailability1.get(DayOfWeek.WEDNESDAY);
-        wednesday.setAvailability(0, Availability.UNAVAILABLE);
-        wednesday.setAvailability(1, Availability.UNAVAILABLE);
+        //wednesday.setAvailability(0, Availability.UNAVAILABLE);
+        //wednesday.setAvailability(1, Availability.UNAVAILABLE);
 
         WeekAvailability lectureAvailability = WeekAvailability.newRegularWeek(slotsPerDay);
-        for (DayOfWeek day : DayOfWeek.values()) {
-            DayAvailability dayAvail = lectureAvailability.get(day);
-            for (int i = 16; i < slotsPerDay; i++) {
-                dayAvail.setAvailability(i, Availability.UNAVAILABLE);
-            }
-        }
+
         lectureAvailability.setWeekendsUnavailable();
         lectureAvailability.get(DayOfWeek.MONDAY).setAllAvailability(Availability.UNAVAILABLE);
     
@@ -50,7 +45,7 @@ public class Main {
         practicalAvailability.setWeekendsUnavailable();
         
         // Create teachers
-        Teacher t1 = new Teacher("Prof1", "Dupont", "a", "password", 2, 5, weekAvailability1, 50);
+        Teacher t1 = new Teacher("Prof1", "Dupont", "a", "password", 2, 5, weekAvailability1, 30);
         Teacher t2 = new Teacher("Prof2", "Martin", "aa", "password", 2, 5, weekAvailability2, 50);
         Teacher t3 = new Teacher("Prof3", "Bernard", "ab", "password", 2, 5, weekAvailability2, 40);
 
@@ -107,9 +102,9 @@ public class Main {
         Course mathCourse = new Course("Mathématiques", 25, t3);
         
         // ----- Algo
-        CoursePart algLecture = new CoursePart(CourseType.LECTURE, 1, 4, CoursePartOrder.SECOND);
+        CoursePart algLecture = new CoursePart(CourseType.LECTURE, 1, 4, CoursePartOrder.NONE);
         algLecture.setTeacher(t1);
-        algLecture.setCompatibleRooms(Arrays.asList(r1, r2));
+        algLecture.setCompatibleRooms(Arrays.asList(r1, r2,r3,r4));
         algLecture.setAvailability(lectureAvailability);
         
         List<StudentGroup> algLectureGroups = new ArrayList<>();
@@ -119,7 +114,7 @@ public class Main {
         
         algorithmCourse.setLecture(algLecture);
         
-        CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 4, 2, CoursePartOrder.FIRST);
+        CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 4, 2, CoursePartOrder.NONE);
         algTutorial.setTeacher(t1);
         algTutorial.setCompatibleRooms(Arrays.asList(r1, r2, r3));
         
@@ -132,7 +127,7 @@ public class Main {
         
         algorithmCourse.setTutorial(algTutorial);
 
-        CoursePart algPractical = new CoursePart(CourseType.PRACTICAL, 8, 2, CoursePartOrder.THIRD);
+        CoursePart algPractical = new CoursePart(CourseType.PRACTICAL, 8, 2, CoursePartOrder.NONE);
         algPractical.setTeacher(t1);
         algPractical.setCompatibleRooms(Arrays.asList(r1, r2, r3, r4));
         
@@ -196,7 +191,7 @@ public class Main {
         
         mathCourse.setTutorial(mathTutorial);
         
-        // ---------------------------------------------------------------------
+        // --------------------------------------------------------------------
         List<CoursePart> allCourseParts = new ArrayList<>();
         allCourseParts.addAll(algorithmCourse.getAllCourseParts());
         allCourseParts.addAll(databaseCourse.getAllCourseParts());

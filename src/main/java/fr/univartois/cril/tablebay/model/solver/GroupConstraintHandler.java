@@ -2,6 +2,7 @@ package fr.univartois.cril.tablebay.model.solver;
 
 import org.chocosolver.solver.Model;
 import org.chocosolver.solver.variables.IntVar;
+import org.chocosolver.solver.variables.Task;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.course.CourseType;
 import fr.univartois.cril.tablebay.model.group.GroupType;
@@ -128,31 +129,31 @@ public class GroupConstraintHandler {
     }
     
     /**
-     * Enforces that sessions for a group don't overlap
+     * Enforces that sessions for a group don't overlap using the cumulative constraint,
+     * which is more efficient and reliable than the previous pair-wise constraints
      * 
      * @param group The student group
      * @param sessions All sessions involving this group
      */
     private void enforceNonOverlapForGroup(StudentGroup group, List<ScheduledCoursePart> sessions) {
-        int n = sessions.size();
+        // Use tasks to model the sessions and ensure they don't overlap
+        Task[] tasks = new Task[sessions.size()];
+        IntVar[] heights = new IntVar[sessions.size()];
         
-        for (int i = 0; i < n; i++) {
-            ScheduledCoursePart session1 = sessions.get(i);
-            CoursePart cp1 = session1.getCoursePart();
-            IntVar start1 = session1.getStartTime();
-            int duration1 = cp1.getSlotDuration();
+        for (int i = 0; i < sessions.size(); i++) {
+            ScheduledCoursePart session = sessions.get(i);
+            CoursePart cp = session.getCoursePart();
+            IntVar start = session.getStartTime();
+            int duration = cp.getSlotDuration();
             
-            for (int j = i + 1; j < n; j++) {
-                ScheduledCoursePart session2 = sessions.get(j);
-                CoursePart cp2 = session2.getCoursePart();
-                IntVar start2 = session2.getStartTime();
-                int duration2 = cp2.getSlotDuration();
-                
-                model.or(
-                    model.arithm(start1, "<=", start2, "-", duration1),
-                    model.arithm(start2, "<=", start1, "-", duration2)
-                ).post();
-            }
+            // Create a task for this session
+            tasks[i] = model.taskVar(start, duration);
+            heights[i] = model.intVar(1); // Each session uses 1 unit of "resource"
         }
+        
+        // The cumulative constraint ensures that at any point in time,
+        // the sum of resource usage doesn't exceed the capacity (1 in this case)
+        IntVar capacity = model.intVar(1);
+        model.cumulative(tasks, heights, capacity, true).post();
     }
 }
