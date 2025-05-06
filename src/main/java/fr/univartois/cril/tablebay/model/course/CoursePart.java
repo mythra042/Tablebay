@@ -4,6 +4,7 @@ import fr.univartois.cril.tablebay.model.room.Room;
 import fr.univartois.cril.tablebay.model.slots.WeekAvailability;
 import fr.univartois.cril.tablebay.model.slots.Availability;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
+import fr.univartois.cril.tablebay.model.group.StudentGroup;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -37,6 +38,14 @@ public class CoursePart {
         inverseJoinColumns = @JoinColumn(name = "room_id")
     )
     private List<Room> compatibleRooms = new ArrayList<>();
+    
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "course_part_group",
+        joinColumns = @JoinColumn(name = "course_part_id"),
+        inverseJoinColumns = @JoinColumn(name = "group_id")
+    )
+    private List<StudentGroup> groups = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "teacher_id")
@@ -143,6 +152,43 @@ public class CoursePart {
     }
     public void setOrder(CoursePartOrder ordering){
         this.ordering=ordering;
+    }
+    
+    /**
+     * Gets the set of student groups assigned to this course part
+     * 
+     * @return The set of student groups
+     */
+    public List<StudentGroup> getGroups() {
+        return groups;
+    }
+    
+    /**
+     * Sets the student groups for this course part
+     * 
+     * @param groups The set of student groups
+     */
+    public void setGroups(List<StudentGroup> groups) {
+        this.groups = groups;
+    }
+    
+    /**
+     * Adds a student group to this course part
+     * 
+     * @param group The student group to add
+     */
+    public void addGroup(StudentGroup group) {
+        this.groups.add(group);
+    }
+    
+    /**
+     * Removes a student group from this course part
+     * 
+     * @param group The student group to remove
+     * @return true if the group was removed, false if it wasn't present
+     */
+    public boolean removeGroup(StudentGroup group) {
+        return this.groups.remove(group);
     }
     
     /**

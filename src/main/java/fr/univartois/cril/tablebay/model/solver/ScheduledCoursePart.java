@@ -2,8 +2,12 @@ package fr.univartois.cril.tablebay.model.solver;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
+import fr.univartois.cril.tablebay.model.group.StudentGroup;
+import fr.univartois.cril.tablebay.model.room.Room;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.chocosolver.solver.variables.IntVar;
 
 @Entity
@@ -15,9 +19,9 @@ public class ScheduledCoursePart {
 
     @ManyToOne
     private CoursePart coursePart;
-
-    private int computedSlot;     // Valeur calculée du créneau horaire (ex : 17)
-    private int computedRoom;     // Index de la salle (ex : 2 pour Salle C)
+    private List<Room> compatibleRooms = new ArrayList<>();
+    private int computedSlot;
+    private int computedRoom;
 
     @Transient
     @JsonIgnore
@@ -26,14 +30,18 @@ public class ScheduledCoursePart {
     @Transient
     @JsonIgnore
     private IntVar roomIndex;
-
+    private final List<StudentGroup> groups = new ArrayList<>();
     public ScheduledCoursePart() {
     }
 
-    public ScheduledCoursePart(CoursePart coursePart, IntVar startTime, IntVar roomIndex) {
+    public ScheduledCoursePart(CoursePart coursePart, IntVar startTime, IntVar roomIndex,List<Room> compatibleRooms) {
         this.coursePart = coursePart;
         this.startTime = startTime;
         this.roomIndex = roomIndex;
+        this.compatibleRooms = compatibleRooms;
+        if (coursePart.getGroups() != null) {
+            this.groups.addAll(coursePart.getGroups());
+        }
     }
 
     public void finalizeValues() {
@@ -43,7 +51,7 @@ public class ScheduledCoursePart {
         }
     }
 
-    // Getters et setters nécessaires
+    // Getters and Setters
 
     public Long getId() {
         return id;
@@ -79,5 +87,43 @@ public class ScheduledCoursePart {
 
     public IntVar getRoomIndex() {
         return roomIndex;
+    }
+
+    public Room getRoom() {
+        int index = roomIndex.getValue();
+        if (index >= 0 && index < compatibleRooms.size()) {
+            return compatibleRooms.get(index);
+        }
+        return null;
+    }
+    public List<Room> getCompatibleRooms() {
+        return compatibleRooms;
+    }
+    
+    public List<StudentGroup> getGroups() {
+        return groups;
+    }
+    
+
+    public void addGroup(StudentGroup group) {
+        this.groups.add(group);
+    }
+
+    public void addGroups(List<StudentGroup> groups) {
+        this.groups.addAll(groups);
+    }
+    public boolean hasGroup(StudentGroup group) {
+        return this.groups.contains(group);
+    }
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("ScheduledCoursePart{");
+        sb.append("coursePart=").append(coursePart);
+        sb.append(", startTime=").append(startTime.isInstantiated() ? startTime.getValue() : "unassigned");
+        sb.append(", roomIndex=").append(roomIndex.isInstantiated() ? roomIndex.getValue() : "unassigned");
+        sb.append(", groups=").append(groups);
+        sb.append('}');
+        return sb.toString();
     }
 }

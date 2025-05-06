@@ -3,6 +3,7 @@ package fr.univartois.cril.tablebay.model.solver;
 import org.chocosolver.solver.Model;
 import org.chocosolver.solver.variables.IntVar;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
+import fr.univartois.cril.tablebay.model.group.StudentGroup;
 import fr.univartois.cril.tablebay.model.room.Room;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 
@@ -11,84 +12,130 @@ import java.util.List;
 
 public class ScheduledCoursePartFactory {
     private final Model model;
-    private final List<Room> rooms;
+    private final List<Room> allRooms;
     private final int maxSlotsPerWeek;
-    private final int maxSlotPerDay;
+    private final int maxSlotsPerDay;
     private final List<Integer> blockedSlots;
 
-
-    public ScheduledCoursePartFactory(Model model, List<Room> rooms, int maxSlotsPerWeek, int maxSlotPerDay, List<Integer> blockedSlots) {
+    /**
+     * Creates a new factory for scheduled course parts
+     * 
+     * @param model The constraint solver model
+     * @param allRooms List of all available rooms
+     * @param maxSlotsPerWeek Maximum number of time slots in a week
+     * @param maxSlotsPerDay Maximum number of time slots in a day
+     * @param blockedSlots List of unavailable time slots
+     */
+    public ScheduledCoursePartFactory(Model model, List<Room> allRooms, int maxSlotsPerWeek, 
+                                     int maxSlotsPerDay, List<Integer> blockedSlots) {
         this.model = model;
-        this.rooms = rooms;
+        this.allRooms = allRooms;
         this.maxSlotsPerWeek = maxSlotsPerWeek;
-        this.maxSlotPerDay = maxSlotPerDay;
+        this.maxSlotsPerDay = maxSlotsPerDay;
         this.blockedSlots = blockedSlots;
     }
 
-    public List<ScheduledCoursePart> createScheduledCourseParts(CoursePart cp) {
-        int nbSessions = cp.getNbSlots();
-        List<ScheduledCoursePart> sessions = new ArrayList<>();
-
-        for (int i = 0; i < nbSessions; i++) {
-            String sessionId = cp.toString() + "_session" + (i + 1);
-            List<Integer> validStartSlots = findValidStartSlots(cp);
-
-            if (!validStartSlots.isEmpty()) {
-                int[] domain = validStartSlots.stream().mapToInt(Integer::intValue).toArray();
-                IntVar startTime = model.intVar("start_" + sessionId, domain);
-                IntVar roomIndex = createRoomIndexVariable(cp, sessionId);
-    
-                ScheduledCoursePart scheduledPart = new ScheduledCoursePart(cp, startTime, roomIndex);
-                sessions.add(scheduledPart);
+    /**
+     * Creates scheduled course parts for a course part
+     * 
+     * @param coursePart The course part to schedule
+     * @return A list of scheduled course parts
+     */
+    public List<ScheduledCoursePart> createScheduledCourseParts(CoursePart coursePart) {
+        List<ScheduledCoursePart> result = new ArrayList<>();
+        
+        // Get constraints for the course part
+        Teacher teacher = coursePart.getTeacher();
+        List<Room> compatibleRooms = getCompatibleRooms(coursePart);
+        List<StudentGroup> groups = coursePart.getGroups();
+        
+        // Create one scheduled part for each required session
+        for (int i = 0; i < coursePart.getNbSlots(); i++) {
+            ScheduledCoursePart scheduledPart = createSingleScheduledPart(coursePart, teacher, compatibleRooms, i);
+            
+            // Add groups to the scheduled part
+            if (groups != null && !groups.isEmpty()) {
+                scheduledPart.addGroups(groups);
             }
+            
+            result.add(scheduledPart);
         }
         
-        return sessions;
+        return result;
     }
 
-    private List<Integer> findValidStartSlots(CoursePart cp) {
-        List<Integer> validStartSlots = new ArrayList<>();
-    
-        for (int slot = 0; slot <= maxSlotsPerWeek - cp.getSlotDuration(); slot++) {
-            boolean available = true;
-    
-            for (int offset = 0; offset < cp.getSlotDuration(); offset++) {
-                int currentSlot = slot + offset;
-    
-                Teacher teacher = cp.getTeacher();
-                boolean teacherUnavailable = (teacher != null && !teacher.isAvailableForCourse(currentSlot));
-                boolean courseUnavailable = !cp.isAvailableForSlot(currentSlot, maxSlotPerDay);
-                boolean blocked = blockedSlots.contains(currentSlot); // 🆕
-    
-                if (teacherUnavailable || courseUnavailable || blocked) {
-                    available = false;
-                    break;
-                }
-            }
-    
-            if (available) validStartSlots.add(slot);
-        }
-    
-        return validStartSlots;
-    }
-    
     /**
-     * Creates a room index variable for a course part with appropriate domain constraints
-     * If the course part has specific compatible rooms, only those room indices are used
-     * @param cp The course part for which to create a room index variable
-     * @param sessionId The session identifier for naming the variable
-     * @return An integer variable representing possible room indices
+     * Creates a single scheduled course part with appropriate constraints
+     * 
+     * @param coursePart The course part
+     * @param teacher The teacher
+     * @param compatibleRooms List of compatible rooms
+     * @param sessionIndex Index of this session within the course part
+     * @return A new ScheduledCoursePart
      */
-    private IntVar createRoomIndexVariable(CoursePart cp, String sessionId) {
-        List<Room> compatibleRooms = cp.getCompatibleRooms();
-        if (compatibleRooms != null && !compatibleRooms.isEmpty()) {
-            int[] roomIndices = compatibleRooms.stream()
-                    .mapToInt(rooms::indexOf)
-                    .filter(idx -> idx >= 0)
-                    .toArray();
-            return model.intVar("room_" + sessionId, roomIndices);
-        } else {
-            return model.intVar("room_" + sessionId, 0, rooms.size() - 1);
+    private ScheduledCoursePart createSingleScheduledPart(CoursePart coursePart, Teacher teacher, 
+                                                        List<Room> compatibleRooms, int sessionIndex) {
+        String varName = String.format("%s_S%d", coursePart.toString(), sessionIndex);
+        
+        IntVar startTime = model.intVar(varName + "_start", 0, maxSlotsPerWeek - 1);
+        
+        IntVar roomIndex = model.intVar(varName + "_room", 0, compatibleRooms.size() - 1);
+        
+        for (Integer blockedSlot : blockedSlots) {
+            model.arithm(startTime, "!=", blockedSlot).post();
+        }
+        
+        addCoursePartAvailabilityConstraints(coursePart, startTime);
+        
+        if (teacher != null) {
+            addTeacherAvailabilityConstraints(teacher, startTime);
+        }
+        
+        return new ScheduledCoursePart(coursePart, startTime, roomIndex, compatibleRooms);
+    }
+
+    /**
+     * Gets the list of rooms compatible with this course part
+     * 
+     * @param coursePart The course part
+     * @return List of compatible rooms
+     */
+    private List<Room> getCompatibleRooms(CoursePart coursePart) {
+        List<Room> compatibleRooms = coursePart.getCompatibleRooms();
+        
+        // If no specific rooms are defined, use all available rooms
+        if (compatibleRooms == null || compatibleRooms.isEmpty()) {
+            return new ArrayList<>(allRooms);
+        }
+        
+        return compatibleRooms;
+    }
+
+    /**
+     * Adds constraints based on course part availability
+     * 
+     * @param coursePart The course part
+     * @param startTime The start time variable
+     */
+    private void addCoursePartAvailabilityConstraints(CoursePart coursePart, IntVar startTime) {
+        for (int slot = 0; slot < maxSlotsPerWeek; slot++) {
+            if (!coursePart.isAvailableForSlot(slot, maxSlotsPerDay)) {
+                model.arithm(startTime, "!=", slot).post();
+            }
+        }
+    }
+
+    /**
+     * Adds constraints based on teacher availability
+     * 
+     * @param teacher The teacher
+     * @param startTime The start time variable
+     */
+    private void addTeacherAvailabilityConstraints(Teacher teacher, IntVar startTime) {
+        for (int slot = 0; slot < maxSlotsPerWeek; slot++) {
+            if (!teacher.isAvailableForCourse(slot)) {
+                model.arithm(startTime, "!=", slot).post();
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ package fr.univartois.cril.tablebay.model.solver;
 import org.chocosolver.solver.Model;
 import org.chocosolver.solver.Solver;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
+import fr.univartois.cril.tablebay.model.group.StudentGroup;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 import fr.univartois.cril.tablebay.model.room.Room;
 import java.util.*;
@@ -18,13 +19,16 @@ public class TimeTableSolver {
     private Model model;
     private List<ScheduledCoursePart> allScheduledParts;
     private Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap;
+    private Map<StudentGroup, List<ScheduledCoursePart>> groupMap;
 
     // Constraint handlers
     private ScheduledCoursePartFactory scheduledPartFactory;
     private TeacherConstraintHandler teacherHandler;
     private RoomConstraintHandler roomHandler;
     private CourseConstraintHandler courseHandler;
+    private GroupConstraintHandler groupHandler;
     private TimetableDisplayer timetableDisplayer;
+    
     /**
      * Constructs a TimeTableSolver with the specified courses, teachers, rooms, and maximum slots per week
      * @param courses List of course parts to be scheduled
@@ -39,11 +43,12 @@ public class TimeTableSolver {
         this.maxSlotsPerWeek = maxSlotsPerWeek;
         this.blockedSlots = blockedSlots;
     }
+    
     /**
      * Initiates the solving process:
      * 1. Initializes the model
      * 2. Creates ScheduledCoursePart
-     * 3. Adds all constraint for Room, Teacher and Course
+     * 3. Adds all constraint for Room, Teacher, Course and Group
      * 4. Solves the model and displays results
      */
     public void solve() {
@@ -52,6 +57,7 @@ public class TimeTableSolver {
         applyAllConstraints();
         solveAndDisplayResults();
     }
+    
     /**
      * Initializes the constraint solver model and data structures.
      */
@@ -59,12 +65,14 @@ public class TimeTableSolver {
         model = new Model("Timetable");
         allScheduledParts = new ArrayList<>();
         coursePartsMap = new HashMap<>();
+        groupMap = new HashMap<>();
         
         // Initialize handlers
         scheduledPartFactory = new ScheduledCoursePartFactory(model, rooms, maxSlotsPerWeek, MAX_SLOT_PER_DAY, blockedSlots);
         teacherHandler = new TeacherConstraintHandler(model, teachers);
         roomHandler = new RoomConstraintHandler(model);
         courseHandler = new CourseConstraintHandler(model);
+        groupHandler = new GroupConstraintHandler(model);
         timetableDisplayer = new TimetableDisplayer(rooms, MAX_SLOT_PER_DAY);
     }
 
@@ -80,33 +88,157 @@ public class TimeTableSolver {
             allScheduledParts.addAll(sessions);
         }
     }
+    
+    private void buildGroupMap() {
+        groupMap.clear();
+        
+        for (CoursePart cp : courses) {
+            if (cp.getGroups() != null) {
+                for (StudentGroup group : cp.getGroups()) {
+                    if (!groupMap.containsKey(group)) {
+                        groupMap.put(group, new ArrayList<>());
+                    }
+                    
+                    addChildGroupsToMap(group);
+                }
+            }
+        }
+        
+        for (CoursePart cp : courses) {
+            List<ScheduledCoursePart> sessions = coursePartsMap.get(cp);
+            if (sessions != null && cp.getGroups() != null) {
+                for (ScheduledCoursePart session : sessions) {
+                    for (StudentGroup group : cp.getGroups()) {
+                        // Add the session to this group if it's explicitly assignedw²
+                        if (session.getGroups().contains(group)) {
+                            List<ScheduledCoursePart> groupSessions = groupMap.get(group);
+                            if (groupSessions != null && !groupSessions.contains(session)) {
+                                groupSessions.add(session);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        propagateSessionsToChildGroups();
+    }
+    
+    /**
+     * Recursively adds all child groups to the group map
+     * @param group The parent group
+     */
+    private void addChildGroupsToMap(StudentGroup group) {
+        if (group.getChildGroups() != null) {
+            for (StudentGroup childGroup : group.getChildGroups()) {
+                if (!groupMap.containsKey(childGroup)) {
+                    groupMap.put(childGroup, new ArrayList<>());
+                }
+                // Recursively handle child groups of this child
+                addChildGroupsToMap(childGroup);
+            }
+        }
+    }
+    
+    /**
+     * Propagates sessions from parent groups to their child groups
+     * This ensures that TD groups have their CM sessions and TP groups have both CM and TD sessions
+     */
+    private void propagateSessionsToChildGroups() {
+        // Get all groups that have children
+        List<StudentGroup> groupsWithChildren = new ArrayList<>();
+        for (StudentGroup group : groupMap.keySet()) {
+            if (group.getChildGroups() != null && !group.getChildGroups().isEmpty()) {
+                groupsWithChildren.add(group);
+            }
+        }
+        
+        // For each parent group, propagate its sessions to its children
+        for (StudentGroup parentGroup : groupsWithChildren) {
+            List<ScheduledCoursePart> parentSessions = groupMap.get(parentGroup);
+            if (parentSessions != null && !parentSessions.isEmpty()) {
+                for (StudentGroup childGroup : parentGroup.getChildGroups()) {
+                    List<ScheduledCoursePart> childSessions = groupMap.get(childGroup);
+                    if (childSessions != null) {
+                        // Add parent sessions to child if not already present
+                        for (ScheduledCoursePart session : parentSessions) {
+                            if (!childSessions.contains(session)) {
+                                childSessions.add(session);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Check if there are any groups with children that now have new sessions,
+        // and if so, propagate those new sessions further down the hierarchy
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (StudentGroup parentGroup : groupsWithChildren) {
+                List<ScheduledCoursePart> parentSessions = new ArrayList<>(groupMap.get(parentGroup));
+                for (StudentGroup childGroup : parentGroup.getChildGroups()) {
+                    List<ScheduledCoursePart> childSessions = groupMap.get(childGroup);
+                    int sizeBefore = childSessions.size();
+                    
+                    // Add any parent sessions not already in child
+                    for (ScheduledCoursePart session : parentSessions) {
+                        if (!childSessions.contains(session)) {
+                            childSessions.add(session);
+                        }
+                    }
+                    
+                    if (childSessions.size() > sizeBefore) {
+                        changed = true;
+                    }
+                }
+            }
+        }
+    }
+
 
     private void applyAllConstraints() {
-        // Course contraints
+        // Course constraints
         courseHandler.addNonOverlapConstraints(courses, coursePartsMap);
         courseHandler.addCoursePartOrderConstraints(courses, coursePartsMap);
-        // Teacher contraints
+        
+        // Teacher constraints
         teacherHandler.sessionNoOverlap(courses, coursePartsMap);
         teacherHandler.limitTeachingDaysPerWeek(courses, coursePartsMap);
         teacherHandler.limitGapsPerDay(courses, coursePartsMap);
 
-        // Room contraints
+        // Room constraints
         roomHandler.roomsNoOverlap(allScheduledParts);
+
+        // Group constraints
+        groupHandler.addGroupHierarchyConstraints(courses, coursePartsMap, groupMap);
+        groupHandler.addGroupNonOverlapConstraints(courses, coursePartsMap, groupMap);
     }
+    
     /**
      * Solves and displays the resulting timetables
-     * If a solution is found, displays timetables for teachers and rooms
+     * If a solution is found, displays timetables for teachers, rooms, and groups
      * Else it just displays UNSAT
      */
     private void solveAndDisplayResults() {
         Solver solver = model.getSolver();
         if (solver.solve()) {
             System.out.println("Sat!");
+            
+            // Build the group map after solving
+            buildGroupMap();
+            
             timetableDisplayer.displayTeachersTimetables(teachers, courses, coursePartsMap);
             timetableDisplayer.displayRoomsTimetables(allScheduledParts);
+            timetableDisplayer.displayGroupsTimetables(groupMap);
         } else {
             System.out.println("UNSAT!");
         }
+    }
+
+    public Map<CoursePart, List<ScheduledCoursePart>> getCoursePartsMap() {
+        return coursePartsMap;
     }
     /**
      * Returns all scheduled course parts generated by the solver
@@ -115,5 +247,14 @@ public class TimeTableSolver {
      */
     public List<ScheduledCoursePart> getAllScheduledParts() {
         return allScheduledParts;
+    }
+    
+    /**
+     * Returns the map linking groups to their scheduled sessions
+     * 
+     * @return A map with student groups as keys and their scheduled sessions as values
+     */
+    public Map<StudentGroup, List<ScheduledCoursePart>> getGroupMap() {
+        return groupMap;
     }
 }
