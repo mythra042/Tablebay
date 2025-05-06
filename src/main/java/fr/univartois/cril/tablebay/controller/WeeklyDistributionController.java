@@ -3,10 +3,14 @@ package fr.univartois.cril.tablebay.controller;
 import fr.univartois.cril.tablebay.dto.WeeklyDistributionDTO;
 import fr.univartois.cril.tablebay.model.course.Course;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
+import fr.univartois.cril.tablebay.model.course.CoursePartOrder;
 import fr.univartois.cril.tablebay.model.course.CourseType;
+import fr.univartois.cril.tablebay.model.week.Week;
 import fr.univartois.cril.tablebay.repository.CourseRepository;
 import fr.univartois.cril.tablebay.repository.CoursePartRepository;
+import fr.univartois.cril.tablebay.repository.WeekRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.Optional;
 
@@ -16,60 +20,88 @@ public class WeeklyDistributionController {
 
     private final CourseRepository courseRepository;
     private final CoursePartRepository coursePartRepository;
+    private final WeekRepository weekRepository;
 
-    public WeeklyDistributionController(CourseRepository courseRepository, CoursePartRepository coursePartRepository) {
+    public WeeklyDistributionController(CourseRepository courseRepository, CoursePartRepository coursePartRepository, WeekRepository weekRepository) {
         this.courseRepository = courseRepository;
         this.coursePartRepository = coursePartRepository;
+        this.weekRepository = weekRepository;
     }
 
     @PostMapping("/{id}/weekly-distribution")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void setWeeklyDistribution(@PathVariable Long id, @RequestBody WeeklyDistributionDTO dto) {
-        // Ajout d'un log pour vérifier l'ID reçu
+    public void setWeeklyDistribution(@PathVariable Long id,
+                                       @RequestParam Long weekId,
+                                       @RequestBody WeeklyDistributionDTO dto) {
         System.out.println("Reçu ID du cours pour weekly-distribution: " + id);
-    
-        Optional<Course> courseOptional = courseRepository.findById(id);
-    
-        if (courseOptional.isEmpty()) {
-            // Ajout d'un log si le cours n'est pas trouvé
-            System.out.println("Aucun cours trouvé avec l'ID: " + id);
-            throw new ResourceNotFoundException("Course not found with id " + id);  // 404 si le cours n'est pas trouvé
-        } else {
-            // Ajout d'un log si le cours est trouvé
-            System.out.println("Cours trouvé avec l'ID: " + id + " - " + courseOptional.get().getName());
-    
-            // On crée les CourseParts pour chaque créneau
-            Course course = courseOptional.get();
-            createCoursePart(course, CourseType.LECTURE, dto.getLecture(), true);
-            createCoursePart(course, CourseType.TUTORIAL, dto.getTutorial(), false);
-            createCoursePart(course, CourseType.PRACTICAL, dto.getPractical(), true);
-        }
-    }
-    
 
-    // Méthode pour créer un CoursePart avec contiguïté
-    private void createCoursePart(Course course, CourseType type, int nbSlots, boolean isContiguous) {
-        if (nbSlots <= 0) return;  // Si nbSlots <= 0, on ne crée pas de CoursePart
-        CoursePart part = new CoursePart(type, 2, nbSlots); // 2 = durée par défaut pour un créneau
-        part.setCourse(course); // Lier le CoursePart au Course
+        Optional<Course> courseOptional = courseRepository.findById(id);
+        Optional<Week> weekOptional = weekRepository.findById(weekId);
+
+        if (courseOptional.isEmpty()) {
+            System.out.println("Aucun cours trouvé avec l'ID: " + id);
+            throw new ResourceNotFoundException("Course not found with id " + id);
+        }
+
+        if (weekOptional.isEmpty()) {
+            System.out.println("Aucune semaine trouvée avec l'ID: " + weekId);
+            throw new ResourceNotFoundException("Week not found with id " + weekId);
+        }
+
+        Week week = weekOptional.get();
+        if (week.isLocked()) {
+            System.out.println("La semaine est verrouillée et ne peut pas être modifiée.");
+            throw new LockedWeekException("Week with id " + weekId + " is locked.");
+        }
+
+        Course course = courseOptional.get();
+        System.out.println("Cours trouvé avec l'ID: " + id + " - " + course.getName());
+
+        createCoursePart(course, CourseType.LECTURE, dto.getLecture(), true, week, dto);
+        createCoursePart(course, CourseType.TUTORIAL, dto.getTutorial(), false, week, dto);
+        createCoursePart(course, CourseType.PRACTICAL, dto.getPractical(), true, week, dto);
+    }
+
+    private void createCoursePart(Course course, CourseType type, int nbSlots, boolean isContiguous, Week week, WeeklyDistributionDTO dto) {
+        if (nbSlots <= 0) return;
+
+        CoursePart part = new CoursePart(type, 2, nbSlots);
+        part.setCourse(course);
+        part.setWeek(week);
+
+        // Définir l’ordre
+        switch (type) {
+            case LECTURE -> part.setOrder(dto.getLectureOrder() != null ? dto.getLectureOrder() : CoursePartOrder.FIRST);
+            case TUTORIAL -> part.setOrder(dto.getTutorialOrder() != null ? dto.getTutorialOrder() : CoursePartOrder.SECOND);
+            case PRACTICAL -> part.setOrder(dto.getPracticalOrder() != null ? dto.getPracticalOrder() : CoursePartOrder.THIRD);
+        }
         
-        // Ajouter la logique de contiguïté ici (si c'est true, les créneaux doivent être contigus)
+
         if (isContiguous) {
             part.setContiguous(true);
         }
 
-        // Ajout d'un professeur si disponible
         if (course.getResponsible() != null) {
-            part.setTeacher(course.getResponsible()); // Assignation du professeur responsable au CoursePart
+            part.setTeacher(course.getResponsible());
         }
-        
-        coursePartRepository.save(part); // Sauvegarder le CoursePart dans la base de données
+
+        coursePartRepository.save(part);
     }
 
-    // Exception personnalisée pour générer une erreur 404
     public static class ResourceNotFoundException extends RuntimeException {
         public ResourceNotFoundException(String message) {
             super(message);
         }
+    }
+
+    public static class LockedWeekException extends RuntimeException {
+        public LockedWeekException(String message) {
+            super(message);
+        }
+    }
+
+    @ExceptionHandler(LockedWeekException.class)
+    public ResponseEntity<String> handleLockedWeekException(LockedWeekException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
     }
 }

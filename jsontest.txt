@@ -23,3 +23,19 @@ exemple PUT /api/course-parts/{id}/availability
   "slotIndex": 23,
   "availability": "UNAVAILABLE"
 }
+
+
+
+autre weekly pour order : 
+
+{
+  "lecture": 3,
+  "tutorial": 2,
+  "practical": 4,
+  "lectureContiguous": true,
+  "tutorialContiguous": false,
+  "practicalContiguous": true,
+  "lectureOrder": "SECOND",
+  "tutorialOrder": "FIRST",
+  "practicalOrder": "THIRD"
+}
