@@ -60,12 +60,10 @@ public class GroupConstraintHandler {
                 relevantGroups.add(group);
             }
             
-            // If looking for tutorial groups and this is a lecture, add child groups 
             if (groupType == GroupType.TUTORIAL && group.getType() == GroupType.LECTURE) {
                 relevantGroups.addAll(group.getChildGroups());
             }
             
-            // If looking for practical groups and this is a tutorial, add child groups
             if (groupType == GroupType.PRACTICAL && group.getType() == GroupType.TUTORIAL) {
                 relevantGroups.addAll(group.getChildGroups());
             }

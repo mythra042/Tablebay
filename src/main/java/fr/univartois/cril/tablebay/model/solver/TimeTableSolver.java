@@ -91,9 +91,7 @@ public class TimeTableSolver {
     }
     
     /**
-     * Builds a mapping of student groups to their scheduled sessions.
-     * This must be done before applying constraints to ensure all groups have
-     * their sessions properly tracked for non-overlap constraints.
+     * Builds a mapping of student groups to their scheduled sessions
      */
     private void buildGroupMap() {
         groupMap.clear();
@@ -156,7 +154,7 @@ public class TimeTableSolver {
     
     /**
      * Propagate sessions through the group hierarchy
-     * - Parent groups share their sessions with child groups
+     * Parent groups share their sessions with child groups
      */
     private void propagateSessionsThroughHierarchy() {
         boolean changed;
