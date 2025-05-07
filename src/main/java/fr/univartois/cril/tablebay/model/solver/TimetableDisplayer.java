@@ -213,11 +213,9 @@ public class TimetableDisplayer {
         List<StudentGroup> groups = session.getGroups();
         
         if (groups != null && !groups.isEmpty()) {
-            // Utiliser un HashSet pour éliminer les doublons
             Set<StudentGroup> uniqueGroups = new HashSet<>(groups);
             List<StudentGroup> sortedUniqueGroups = new ArrayList<>(uniqueGroups);
             
-            // Optionnel: Tri des groupes pour un affichage cohérent
             sortedUniqueGroups.sort(Comparator.comparing(StudentGroup::getName));
             
             int i = 0;

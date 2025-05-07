@@ -148,7 +148,7 @@ public class GroupConstraintHandler {
             
             // Create a task for this session
             tasks[i] = model.taskVar(start, duration);
-            heights[i] = model.intVar(1); // Each session uses 1 unit of "resource"
+            heights[i] = model.intVar(1);
         }
         
         // The cumulative constraint ensures that at any point in time,

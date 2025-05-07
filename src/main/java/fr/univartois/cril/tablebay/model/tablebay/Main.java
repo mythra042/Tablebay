@@ -123,7 +123,7 @@ public class Main {
         algTutorialGroups.add(tdG2);
         algTutorialGroups.add(tdG3);
         algTutorialGroups.add(tdG4);
-        algTutorial.setGroups(algTutorialGroups); 
+        algTutorial.setGroups(Arrays.asList(tdG1)); 
         
         algorithmCourse.setTutorial(algTutorial);
 

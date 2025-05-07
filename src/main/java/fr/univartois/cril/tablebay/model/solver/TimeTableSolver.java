@@ -54,7 +54,7 @@ public class TimeTableSolver {
     public void solve() {
         initializeModel();
         createScheduledCourseParts();
-        buildGroupMap(); // Important: Build the group map BEFORE applying constraints
+        buildGroupMap();
         applyAllConstraints();
         solveAndDisplayResults();
     }
@@ -98,13 +98,8 @@ public class TimeTableSolver {
     private void buildGroupMap() {
         groupMap.clear();
         
-        // First, initialize the map with all groups
         initializeAllGroups();
-        
-        // Then map direct course assignments
         mapDirectCourseAssignments();
-        
-        // Finally, propagate sessions up and down the hierarchy
         propagateSessionsThroughHierarchy();
     }
 
@@ -116,7 +111,7 @@ public class TimeTableSolver {
         for (CoursePart cp : courses) {
             if (cp.getGroups() != null) {
                 for (StudentGroup group : cp.getGroups()) {
-                    addGroupAndAllDescendants(group);
+                    addGroupAndChilds(group);
                 }
             }
         }
@@ -125,7 +120,7 @@ public class TimeTableSolver {
     /**
      * Add a group and all its descendants to the group map
      */
-    private void addGroupAndAllDescendants(StudentGroup group) {
+    private void addGroupAndChilds(StudentGroup group) {
         if (!groupMap.containsKey(group)) {
             groupMap.put(group, new ArrayList<>());
         }
@@ -133,7 +128,7 @@ public class TimeTableSolver {
         // Add all child groups recursively
         if (group.getChildGroups() != null) {
             for (StudentGroup child : group.getChildGroups()) {
-                addGroupAndAllDescendants(child);
+                addGroupAndChilds(child);
             }
         }
     }
@@ -160,21 +155,15 @@ public class TimeTableSolver {
     }
     
     /**
-     * Propagate sessions through the group hierarchy in both directions
+     * Propagate sessions through the group hierarchy
      * - Parent groups share their sessions with child groups
-     * - Child groups bubble up their sessions to parent groups
      */
     private void propagateSessionsThroughHierarchy() {
         boolean changed;
         do {
             changed = false;
             
-            // Pass 1: Propagate down from parents to children
             changed |= propagateSessionsDownward();
-            
-            // Pass 2: Propagate up from children to parents
-            changed |= propagateSessionsUpward();
-            
         } while (changed);
     }
     
@@ -198,32 +187,6 @@ public class TimeTableSolver {
                                 changed = true;
                             }
                         }
-                    }
-                }
-            }
-        }
-        
-        return changed;
-    }
-    
-    /**
-     * Propagate sessions from child groups up to their parents
-     * This ensures that parent groups are aware of all sessions involving their children
-     * @return true if any changes were made
-     */
-    private boolean propagateSessionsUpward() {
-        boolean changed = false;
-        
-        for (StudentGroup group : groupMap.keySet()) {
-            StudentGroup parentGroup = group.getParentGroup();
-            if (parentGroup != null && groupMap.containsKey(parentGroup)) {
-                List<ScheduledCoursePart> childSessions = groupMap.get(group);
-                List<ScheduledCoursePart> parentSessions = groupMap.get(parentGroup);
-                
-                for (ScheduledCoursePart session : childSessions) {
-                    if (!parentSessions.contains(session)) {
-                        parentSessions.add(session);
-                        changed = true;
                     }
                 }
             }
@@ -262,7 +225,7 @@ public class TimeTableSolver {
             
             
             timetableDisplayer.displayTeachersTimetables(teachers, courses, coursePartsMap);
-            timetableDisplayer.displayRoomsTimetables(allScheduledParts);
+            //timetableDisplayer.displayRoomsTimetables(allScheduledParts);
             timetableDisplayer.displayGroupsTimetables(groupMap);
         } else {
             System.out.println("UNSAT!");
