@@ -10,195 +10,218 @@ import fr.univartois.cril.tablebay.model.solver.TimeTableSolver;
 import fr.univartois.cril.tablebay.model.slots.WeekAvailability;
 import fr.univartois.cril.tablebay.model.course.CourseType;
 import fr.univartois.cril.tablebay.model.room.Room;
-import fr.univartois.cril.tablebay.model.slots.DayAvailability;
-import fr.univartois.cril.tablebay.model.slots.Availability;
 
-import java.time.DayOfWeek;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
         int slotsPerDay = TimeTableSolver.MAX_SLOT_PER_DAY;
-
-        // Create availabilities
-        WeekAvailability weekAvailability1 = WeekAvailability.newRegularWeek(slotsPerDay);
-        //weekAvailability1.setWeekendsUnavailable();
-        WeekAvailability weekAvailability2 = WeekAvailability.newRegularWeek(slotsPerDay);
-        //weekAvailability2.setWeekendsUnavailable();
-
-        DayAvailability monday = weekAvailability1.get(DayOfWeek.MONDAY);
-        //monday.setAllAvailability(Availability.UNAVAILABLE);
-        DayAvailability tuesday = weekAvailability1.get(DayOfWeek.TUESDAY);
-        //tuesday.setAllAvailability(Availability.UNAVAILABLE);
-        DayAvailability wednesday = weekAvailability1.get(DayOfWeek.WEDNESDAY);
-        //wednesday.setAvailability(0, Availability.UNAVAILABLE);
-        //wednesday.setAvailability(1, Availability.UNAVAILABLE);
-
-        WeekAvailability lectureAvailability = WeekAvailability.newRegularWeek(slotsPerDay);
-
-        lectureAvailability.setWeekendsUnavailable();
-        lectureAvailability.get(DayOfWeek.MONDAY).setAllAvailability(Availability.UNAVAILABLE);
-    
-        WeekAvailability practicalAvailability = WeekAvailability.newRegularWeek(slotsPerDay);
-        practicalAvailability.setWeekendsUnavailable();
+        int maxSlotsPerWeek = slotsPerDay * 5;
         
-        // Create teachers
-        Teacher t1 = new Teacher("Prof1", "Dupont", "a", "password", 2, 5, weekAvailability1, 30);
-        Teacher t2 = new Teacher("Prof2", "Martin", "aa", "password", 2, 5, weekAvailability2, 50);
-        Teacher t3 = new Teacher("Prof3", "Bernard", "ab", "password", 2, 5, weekAvailability2, 40);
-
-        // Create rooms 
-        Room r1 = new Room("A101");
-        Room r2 = new Room("B202");
-        Room r3 = new Room("C303");
-        Room r4 = new Room("D404");
+        WeekAvailability defaultAvailability = WeekAvailability.newRegularWeek(slotsPerDay);
         
-        List<Room> rooms = Arrays.asList(r1, r2, r3, r4);
+        List<Room> rooms = new ArrayList<>();
+        Room room1 = new Room("P301");
+        Room room2 = new Room("P302");
+        Room room3 = new Room("P303");
+        Room room4 = new Room("P304");
+        Room room5 = new Room("P305");
+        Room room6 = new Room("P306");
+        Room room7 = new Room("P307");
+        Room room8 = new Room("P308");
         
-        // Create student groups
-        // LECTURE
-        StudentGroup infoG1 = new StudentGroup("INFO-G1", GroupType.LECTURE);
-        StudentGroup infoG2 = new StudentGroup("INFO-G2", GroupType.LECTURE);
+        rooms.add(room1);
+        rooms.add(room2);
+        rooms.add(room3);
+        rooms.add(room4);
+        rooms.add(room5);
+        rooms.add(room6);
+        rooms.add(room7);
+        rooms.add(room8);
         
-        // TUTO groups
-        StudentGroup tdG1 = new StudentGroup("TD-G1", GroupType.TUTORIAL);
-        StudentGroup tdG2 = new StudentGroup("TD-G2", GroupType.TUTORIAL);
-        StudentGroup tdG3 = new StudentGroup("TD-G3", GroupType.TUTORIAL);
-        StudentGroup tdG4 = new StudentGroup("TD-G4", GroupType.TUTORIAL);
+        List<Teacher> teachers = new ArrayList<>();
+        Teacher t1 = new Teacher("t1", "Durand", "math@univ.fr", "password", 0, 7, defaultAvailability,100);
+        Teacher t2 = new Teacher("t2", "Martin", "info@univ.fr", "password", 0, 7, defaultAvailability,100);
+        Teacher t3 = new Teacher("t3", "Blanc", "phys@univ.fr", "password", 0, 7, defaultAvailability,100);
+        Teacher t4 = new Teacher("t4", "Noir", "chimie@univ.fr", "password", 0, 7, defaultAvailability,100);
+        Teacher t5 = new Teacher("t5", "Smith", "anglais@univ.fr", "password", 0, 7, defaultAvailability,100);
+        Teacher t6 = new Teacher("t6", "Vert", "bio@univ.fr", "password", 0, 7, defaultAvailability,100);
         
-        // PRAC groups
-        StudentGroup tpG1 = new StudentGroup("TP-G1", GroupType.PRACTICAL);
-        StudentGroup tpG2 = new StudentGroup("TP-G2", GroupType.PRACTICAL);
-        StudentGroup tpG3 = new StudentGroup("TP-G3", GroupType.PRACTICAL);
-        StudentGroup tpG4 = new StudentGroup("TP-G4", GroupType.PRACTICAL);
-        StudentGroup tpG5 = new StudentGroup("TP-G5", GroupType.PRACTICAL);
-        StudentGroup tpG6 = new StudentGroup("TP-G6", GroupType.PRACTICAL);
-        StudentGroup tpG7 = new StudentGroup("TP-G7", GroupType.PRACTICAL);
-        StudentGroup tpG8 = new StudentGroup("TP-G8", GroupType.PRACTICAL);
+        teachers.add(t1);
+        teachers.add(t2);
+        teachers.add(t3);
+        teachers.add(t4);
+        teachers.add(t5);
+        teachers.add(t6);
         
-        infoG1.addChildGroup(tdG1);
-        infoG1.addChildGroup(tdG2);
+        StudentGroup l1 = new StudentGroup("L1", GroupType.LECTURE);
+        StudentGroup l2 = new StudentGroup("L2", GroupType.LECTURE);
         
-        infoG2.addChildGroup(tdG3);
-        infoG2.addChildGroup(tdG4);
+        StudentGroup l1td1 = new StudentGroup("L1-TD1", GroupType.TUTORIAL);
+        StudentGroup l1td2 = new StudentGroup("L1-TD2", GroupType.TUTORIAL);
         
-        tdG1.addChildGroup(tpG1);
-        tdG1.addChildGroup(tpG2);
+        StudentGroup l1td1tp1 = new StudentGroup("L1-TD1-TP1", GroupType.PRACTICAL);
+        StudentGroup l1td1tp2 = new StudentGroup("L1-TD1-TP2", GroupType.PRACTICAL);
         
-        tdG2.addChildGroup(tpG3);
-        tdG2.addChildGroup(tpG4);
+        StudentGroup l1td2tp1 = new StudentGroup("L1-TD2-TP1", GroupType.PRACTICAL);
+        StudentGroup l1td2tp2 = new StudentGroup("L1-TD2-TP2", GroupType.PRACTICAL);
         
-        tdG3.addChildGroup(tpG5);
-        tdG3.addChildGroup(tpG6);
+        l1td1.addChildGroup(l1td1tp1);
+        l1td1.addChildGroup(l1td1tp2);
         
-        tdG4.addChildGroup(tpG7);
-        tdG4.addChildGroup(tpG8);
+        l1td2.addChildGroup(l1td2tp1);
+        l1td2.addChildGroup(l1td2tp2);
         
-        // Create courses
-        Course algorithmCourse = new Course("Algorithmes", 40, t1);
-        Course databaseCourse = new Course("Base de Données", 30, t2);
-        Course mathCourse = new Course("Mathématiques", 25, t3);
+        StudentGroup l2td1 = new StudentGroup("L2-TD1", GroupType.TUTORIAL);
+        StudentGroup l2td2 = new StudentGroup("L2-TD2", GroupType.TUTORIAL);
         
-        // ----- Algo
-        CoursePart algLecture = new CoursePart(CourseType.LECTURE, 1, 4, CoursePartOrder.NONE);
-        algLecture.setTeacher(t1);
-        algLecture.setCompatibleRooms(Arrays.asList(r1, r2,r3,r4));
-        algLecture.setAvailability(lectureAvailability);
+        List<CoursePart> courseParts = new ArrayList<>();
         
-        List<StudentGroup> algLectureGroups = new ArrayList<>();
-        algLectureGroups.add(infoG1);
-        algLectureGroups.add(infoG2);
-        algLecture.setGroups(algLectureGroups);
+        Course mathCourse = new Course("Mathématiques", 30, t1);
         
-        algorithmCourse.setLecture(algLecture);
+        CoursePart mathCM_L1 = new CoursePart(CourseType.LECTURE, 2, 1, CoursePartOrder.FIRST);
+        mathCM_L1.setCourse(mathCourse);
+        mathCM_L1.setTeacher(t1);
+        mathCM_L1.addCompatibleRoom(room1);
+        mathCM_L1.addCompatibleRoom(room2);
+        mathCM_L1.addGroup(l1);
+        courseParts.add(mathCM_L1);
         
-        CoursePart algTutorial = new CoursePart(CourseType.TUTORIAL, 4, 2, CoursePartOrder.NONE);
-        algTutorial.setTeacher(t1);
-        algTutorial.setCompatibleRooms(Arrays.asList(r1, r2, r3));
+        CoursePart mathTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        mathTD_L1_1.setCourse(mathCourse);
+        mathTD_L1_1.setTeacher(t1);
+        mathTD_L1_1.addCompatibleRoom(room3);
+        mathTD_L1_1.addCompatibleRoom(room4);
+        mathTD_L1_1.addGroup(l1td1);
+        courseParts.add(mathTD_L1_1);
         
-        List<StudentGroup> algTutorialGroups = new ArrayList<>();
-        algTutorialGroups.add(tdG1);
-        algTutorialGroups.add(tdG2);
-        algTutorialGroups.add(tdG3);
-        algTutorialGroups.add(tdG4);
-        algTutorial.setGroups(Arrays.asList(tdG1)); 
+        CoursePart mathTD_L1_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        mathTD_L1_2.setCourse(mathCourse);
+        mathTD_L1_2.setTeacher(t4);
+        mathTD_L1_2.addCompatibleRoom(room3);
+        mathTD_L1_2.addCompatibleRoom(room4);
+        mathTD_L1_2.addGroup(l1td2);
+        courseParts.add(mathTD_L1_2);
         
-        algorithmCourse.setTutorial(algTutorial);
-
-        CoursePart algPractical = new CoursePart(CourseType.PRACTICAL, 8, 2, CoursePartOrder.NONE);
-        algPractical.setTeacher(t1);
-        algPractical.setCompatibleRooms(Arrays.asList(r1, r2, r3, r4));
+        mathTD_L1_1.addMutualParallelCoursePart(mathTD_L1_2);
         
-        List<StudentGroup> algPracticalGroups = new ArrayList<>();
-        algPracticalGroups.add(tpG1);
-        algPracticalGroups.add(tpG2);
-        algPracticalGroups.add(tpG3);
-        algPractical.setGroups(algPracticalGroups);
+        CoursePart mathTP_L1_TD1_1 = new CoursePart(CourseType.PRACTICAL, 2, 1, CoursePartOrder.THIRD);
+        mathTP_L1_TD1_1.setCourse(mathCourse);
+        mathTP_L1_TD1_1.setTeacher(t1);
+        mathTP_L1_TD1_1.addCompatibleRoom(room6);
+        mathTP_L1_TD1_1.addCompatibleRoom(room7);
+        mathTP_L1_TD1_1.addGroup(l1td1tp1);
+        courseParts.add(mathTP_L1_TD1_1);
         
-        algorithmCourse.setPractical(algPractical);
+        CoursePart mathTP_L1_TD1_2 = new CoursePart(CourseType.PRACTICAL, 2, 1, CoursePartOrder.THIRD);
+        mathTP_L1_TD1_2.setCourse(mathCourse);
+        mathTP_L1_TD1_2.setTeacher(t6); 
+        mathTP_L1_TD1_2.addCompatibleRoom(room6);
+        mathTP_L1_TD1_2.addCompatibleRoom(room7);
+        mathTP_L1_TD1_2.addGroup(l1td1tp2);
+        courseParts.add(mathTP_L1_TD1_2);
         
-        // BDD
-        CoursePart bddLecture = new CoursePart(CourseType.LECTURE, 1, 4);
-        bddLecture.setTeacher(t2);
-        bddLecture.setCompatibleRooms(Arrays.asList(r2, r3));
-        bddLecture.setAvailability(lectureAvailability);
+        mathTP_L1_TD1_1.addMutualParallelCoursePart(mathTP_L1_TD1_2);
         
-        List<StudentGroup> bddLectureGroups = new ArrayList<>();
-        bddLectureGroups.add(infoG1);
-        bddLectureGroups.add(infoG2);
-        bddLecture.setGroups(bddLectureGroups);
+        Course infoCourse = new Course("Informatique", 40, t2);
         
-        databaseCourse.setLecture(bddLecture);
+        CoursePart infoCM_L1 = new CoursePart(CourseType.LECTURE, 2, 1, CoursePartOrder.FIRST);
+        infoCM_L1.setCourse(infoCourse);
+        infoCM_L1.setTeacher(t2);
+        infoCM_L1.addCompatibleRoom(room1);
+        infoCM_L1.addCompatibleRoom(room2);
+        infoCM_L1.addGroup(l1);
+        courseParts.add(infoCM_L1);
         
-        CoursePart bddPractical = new CoursePart(CourseType.PRACTICAL, 4, 2);
-        bddPractical.setTeacher(t2);
-        bddPractical.setCompatibleRooms(Arrays.asList(r2, r4));
-        bddPractical.setAvailability(practicalAvailability);
+        CoursePart infoTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        infoTD_L1_1.setCourse(infoCourse);
+        infoTD_L1_1.setTeacher(t2);
+        infoTD_L1_1.addCompatibleRoom(room3);
+        infoTD_L1_1.addCompatibleRoom(room5);
+        infoTD_L1_1.addGroup(l1td1);
+        courseParts.add(infoTD_L1_1);
         
-        List<StudentGroup> bddPracticalGroups = new ArrayList<>();
-        bddPracticalGroups.add(tpG1);
-        bddPracticalGroups.add(tpG2);
-        bddPracticalGroups.add(tpG3);
-        bddPracticalGroups.add(tpG4);
-        bddPractical.setGroups(bddPracticalGroups); 
+        CoursePart infoTD_L1_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        infoTD_L1_2.setCourse(infoCourse);
+        infoTD_L1_2.setTeacher(t5); 
+        infoTD_L1_2.addCompatibleRoom(room4);
+        infoTD_L1_2.addCompatibleRoom(room5);
+        infoTD_L1_2.addGroup(l1td2);
+        courseParts.add(infoTD_L1_2);
         
-        databaseCourse.setPractical(bddPractical);
+        infoTD_L1_1.addMutualParallelCoursePart(infoTD_L1_2);
         
-        CoursePart mathLecture = new CoursePart(CourseType.LECTURE, 1, 3);
-        mathLecture.setTeacher(t3);
-        mathLecture.setCompatibleRooms(Arrays.asList(r1, r3));
-        mathLecture.setAvailability(lectureAvailability);
+        Course physCourse = new Course("Physique", 25, t3);
         
-        List<StudentGroup> mathLectureGroups = new ArrayList<>();
-        mathLectureGroups.add(infoG1);
-        mathLectureGroups.add(infoG2);
-        mathLecture.setGroups(mathLectureGroups);
+        CoursePart physCM_L2 = new CoursePart(CourseType.LECTURE, 2, 1, CoursePartOrder.FIRST);
+        physCM_L2.setCourse(physCourse);
+        physCM_L2.setTeacher(t3);
+        physCM_L2.addCompatibleRoom(room1);
+        physCM_L2.addCompatibleRoom(room2);
+        physCM_L2.addGroup(l2);
+        courseParts.add(physCM_L2);
         
-        mathCourse.setLecture(mathLecture);
+        CoursePart physTD_L2_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        physTD_L2_1.setCourse(physCourse);
+        physTD_L2_1.setTeacher(t3);
+        physTD_L2_1.addCompatibleRoom(room3);
+        physTD_L2_1.addCompatibleRoom(room4);
+        physTD_L2_1.addGroup(l2td1);
+        courseParts.add(physTD_L2_1);
         
-        CoursePart mathTutorial = new CoursePart(CourseType.TUTORIAL, 4, 2);
-        mathTutorial.setTeacher(t3);
-        mathTutorial.setCompatibleRooms(Arrays.asList(r2, r4));
+        CoursePart physTD_L2_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        physTD_L2_2.setCourse(physCourse);
+        physTD_L2_2.setTeacher(t1); 
+        physTD_L2_2.addCompatibleRoom(room3);
+        physTD_L2_2.addCompatibleRoom(room5);
+        physTD_L2_2.addGroup(l2td2);
+        courseParts.add(physTD_L2_2);
         
-        List<StudentGroup> mathTutorialGroups = new ArrayList<>();
-        mathTutorialGroups.add(tdG1);
-        mathTutorialGroups.add(tdG2);
-        mathTutorialGroups.add(tdG3);
-        mathTutorialGroups.add(tdG4);
-        mathTutorial.setGroups(mathTutorialGroups);
+        physTD_L2_1.addMutualParallelCoursePart(physTD_L2_2);
         
-        mathCourse.setTutorial(mathTutorial);
+        Course anglaisCourse = new Course("Anglais", 20, t5);
         
-        // --------------------------------------------------------------------
-        List<CoursePart> allCourseParts = new ArrayList<>();
-        allCourseParts.addAll(algorithmCourse.getAllCourseParts());
-        allCourseParts.addAll(databaseCourse.getAllCourseParts());
-        allCourseParts.addAll(mathCourse.getAllCourseParts());
-        List<Teacher> allTeachers = Arrays.asList(t1, t2, t3);
-
-        TimeTableSolver solver = new TimeTableSolver(allCourseParts, allTeachers, rooms, 7 * slotsPerDay, new ArrayList<>());
+        CoursePart anglaisTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.FIRST);
+        anglaisTD_L1_1.setCourse(anglaisCourse);
+        anglaisTD_L1_1.setTeacher(t5);
+        anglaisTD_L1_1.addCompatibleRoom(room3);
+        anglaisTD_L1_1.addCompatibleRoom(room4);
+        anglaisTD_L1_1.addGroup(l1td1);
+        courseParts.add(anglaisTD_L1_1);
+        
+        CoursePart anglaisTD_L1_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.FIRST);
+        anglaisTD_L1_2.setCourse(anglaisCourse);
+        anglaisTD_L1_2.setTeacher(t6); 
+        anglaisTD_L1_2.addCompatibleRoom(room3);
+        anglaisTD_L1_2.addCompatibleRoom(room5);
+        anglaisTD_L1_2.addGroup(l1td2);
+        courseParts.add(anglaisTD_L1_2);
+        
+        anglaisTD_L1_1.addMutualParallelCoursePart(anglaisTD_L1_2);
+        
+        CoursePart anglaisTD_L2_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.FIRST);
+        anglaisTD_L2_1.setCourse(anglaisCourse);
+        anglaisTD_L2_1.setTeacher(t5);
+        anglaisTD_L2_1.addCompatibleRoom(room3);
+        anglaisTD_L2_1.addCompatibleRoom(room4);
+        anglaisTD_L2_1.addGroup(l2td1);
+        courseParts.add(anglaisTD_L2_1);
+        
+        CoursePart anglaisTD_L2_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.FIRST);
+        anglaisTD_L2_2.setCourse(anglaisCourse);
+        anglaisTD_L2_2.setTeacher(t2); 
+        anglaisTD_L2_2.addCompatibleRoom(room4);
+        anglaisTD_L2_2.addCompatibleRoom(room5);
+        anglaisTD_L2_2.addGroup(l2td2);
+        courseParts.add(anglaisTD_L2_2);
+        
+        anglaisTD_L2_1.addMutualParallelCoursePart(anglaisTD_L2_2);
+        
+        List<Integer> blockedSlots = new ArrayList<>();
+        
+        TimeTableSolver solver = new TimeTableSolver(courseParts, teachers, rooms, maxSlotsPerWeek, blockedSlots);
         solver.solve();
+
     }
 }

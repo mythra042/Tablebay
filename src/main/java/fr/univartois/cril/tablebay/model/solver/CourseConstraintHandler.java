@@ -70,7 +70,42 @@ public class CourseConstraintHandler {
             }
         }
     }
-
+/**
+ * Adds constraints to enforce that parallel courses are scheduled at the same time
+ * @param courses List of course parts to be scheduled
+ * @param coursePartsMap Mapping between course parts and their scheduled sessions
+ */
+public void addParallelCourseConstraints(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+    for (CoursePart cp : courses) {
+        List<CoursePart> parallelCourses = cp.getParallelCourseParts();
+        if (parallelCourses == null || parallelCourses.isEmpty()) {
+            continue;
+        }
+        
+        List<ScheduledCoursePart> sessions = coursePartsMap.get(cp);
+        if (sessions == null || sessions.isEmpty()) {
+            continue;
+        }
+        
+        for (CoursePart parallelCp : parallelCourses) {
+            List<ScheduledCoursePart> parallelSessions = coursePartsMap.get(parallelCp);
+            if (parallelSessions == null || parallelSessions.isEmpty() || (sessions.size() != parallelSessions.size())) {
+                continue;
+            }
+            
+            for (int i = 0; i < sessions.size(); i++) {
+                IntVar startTime1 = sessions.get(i).getStartTime();
+                IntVar startTime2 = parallelSessions.get(i).getStartTime();
+                
+                model.arithm(startTime1, "=", startTime2).post();
+                
+                IntVar room1 = sessions.get(i).getRoomIndex();
+                IntVar room2 = parallelSessions.get(i).getRoomIndex();
+                model.arithm(room1, "!=", room2).post();
+            }
+        }
+    }
+}
      /**
      * Adds constraints to enforce the order between different parts of the same course.
      * This method ensures that course parts with lower order values  

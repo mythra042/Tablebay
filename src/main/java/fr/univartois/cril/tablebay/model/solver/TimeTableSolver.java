@@ -197,7 +197,7 @@ public class TimeTableSolver {
         // Course constraints
         courseHandler.addNonOverlapConstraints(courses, coursePartsMap);
         courseHandler.addCoursePartOrderConstraints(courses, coursePartsMap);
-        
+        courseHandler.addParallelCourseConstraints(courses,coursePartsMap);
         // Teacher constraints
         teacherHandler.sessionNoOverlap(courses, coursePartsMap);
         teacherHandler.limitTeachingDaysPerWeek(courses, coursePartsMap);

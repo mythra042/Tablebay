@@ -19,7 +19,7 @@ public class CoursePart {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    private List<CoursePart> parallelCourseParts = new ArrayList<>();
     @Enumerated(EnumType.STRING)
     private CourseType type;
 
@@ -236,5 +236,27 @@ public class CoursePart {
     @Override
     public String toString() {
         return String.format("CoursePart{type=%s}", type);
+    }
+    public List<CoursePart> getParallelCourseParts() {
+        return parallelCourseParts;
+    }
+    
+    public void setParallelCourseParts(List<CoursePart> parallelCourseParts) {
+        this.parallelCourseParts = parallelCourseParts;
+    }
+    
+    public void addParallelCoursePart(CoursePart coursePart) {
+        if (!this.parallelCourseParts.contains(coursePart)) {
+            this.parallelCourseParts.add(coursePart);
+        }
+    }
+    
+    public void addMutualParallelCoursePart(CoursePart coursePart) {
+        if (!this.parallelCourseParts.contains(coursePart)) {
+            this.parallelCourseParts.add(coursePart);
+            if (!coursePart.getParallelCourseParts().contains(this)) {
+                coursePart.addParallelCoursePart(this);
+            }
+        }
     }
 }
