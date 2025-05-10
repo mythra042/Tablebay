@@ -32,7 +32,6 @@ public class TeacherConstraintHandler {
     }
     
     /**
-     * Adds constraints to prevent a teacher from being scheduled for overlapping sessions
      * For each teacher, creates cumulative constraints to ensure they only teach one course at a time
      */
     private void teacherNoOverlap(List<ScheduledCoursePart> sessions) {
@@ -66,7 +65,7 @@ public class TeacherConstraintHandler {
             // 0 = nothing planned on this day, else it's 1
             IntVar[] teachingDayIndicators = new IntVar[7];
             for (int day = 0; day < 7; day++) {
-                teachingDayIndicators[day] = model.intVar("teaching_day_" + teacher.getName() + "_" + day, 0, 1);
+                teachingDayIndicators[day] = model.intVar(teacher.getName() + day, 0, 1);
             }
             
             // For each session, constraint the corresponding day variable to 1 if a session is scheduled on that day
@@ -89,7 +88,7 @@ public class TeacherConstraintHandler {
             }
             
             // Here we don't want the sum of teaching day to exceed maxTaughtDays
-            IntVar totalTeachingDays = model.intVar("total_teaching_days_" + teacher.getName(), 0, maxDays);
+            IntVar totalTeachingDays = model.intVar(teacher.getName(), 0, maxDays);
             model.sum(teachingDayIndicators, "=", totalTeachingDays).post();
         }
     }
@@ -99,8 +98,7 @@ public class TeacherConstraintHandler {
      * @param teacher The teacher to find sessions for
      * @return A list of scheduled course parts assigned to the teacher
      */
-    private List<ScheduledCoursePart> getSessionsForTeacher(Teacher teacher, List<CoursePart> courses, 
-                                                         Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+    private List<ScheduledCoursePart> getSessionsForTeacher(Teacher teacher, List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         List<ScheduledCoursePart> result = new ArrayList<>();
         for (CoursePart cp : courses) {
             if (cp.getTeacher() != null && cp.getTeacher().equals(teacher)) {
@@ -137,7 +135,6 @@ public class TeacherConstraintHandler {
                 // Create teaching schedule variables for this day
                 BoolVar[] slotHasTeaching = createTeachingSchedule(teacher, daySessions, day);
                 
-                // Find all valid teaching spans
                 List<BoolVar> teachingSpans = findTeachingSpans(teacher, slotHasTeaching, day);
                 
                 if (teachingSpans.isEmpty()) {
@@ -183,7 +180,7 @@ public class TeacherConstraintHandler {
         // Create teaching schedule
         BoolVar[] slotHasTeaching = new BoolVar[slotsPerDay];
         for (int slot = 0; slot < slotsPerDay; slot++) {
-            slotHasTeaching[slot] = model.boolVar("has_teaching_" + teacher.getName() + "_d" + day + "_s" + slot);
+            slotHasTeaching[slot] = model.boolVar(teacher.getName() + day + slot);
             
             int absoluteSlot = day * slotsPerDay + slot;
             boolean isAvailable = teacher.isAvailableForCourse(absoluteSlot);
@@ -212,15 +209,13 @@ public class TeacherConstraintHandler {
                                            BoolVar[] sessionSlots, int day, int sessionIndex) {
         for (int slot = 0; slot < slotsPerDay; slot++) {
             int absoluteSlot = day * slotsPerDay + slot;
-            sessionSlots[slot] = model.boolVar("teach_" + teacher.getName() + "_d" + day + 
-                                              "_s" + slot + "_c" + sessionIndex);
+            sessionSlots[slot] = model.boolVar(teacher.getName() + day + slot  + sessionIndex);
             
             // Link this boolean to whether the session covers this slot
             IntVar startTime = session.getStartTime();
             int duration = session.getCoursePart().getSlotDuration();
             
-            IntVar endTime = model.intVar("end_" + session.getCoursePart().toString() + "_" + sessionIndex, 
-                                         0, TimeTableSolver.MAX_SLOT_PER_DAY * 7);
+            IntVar endTime = model.intVar(session.getCoursePart().toString() + sessionIndex, 0, TimeTableSolver.MAX_SLOT_PER_DAY * 7);
             model.arithm(endTime, "=", startTime, "+", duration).post();
             
             model.ifOnlyIf(
@@ -247,8 +242,7 @@ public class TeacherConstraintHandler {
                 model.arithm(slotHasTeaching[start], "=", 1).reifyWith(spanHasTeachingAtStart);
                 model.arithm(slotHasTeaching[end], "=", 1).reifyWith(spanHasTeachingAtEnd);
                 
-                BoolVar validSpan = model.boolVar("span_" + teacher.getName() + "_d" + day + 
-                                                 "_" + start + "_" + end);
+                BoolVar validSpan = model.boolVar(teacher.getName() + day + start + end);
                 model.and(spanHasTeachingAtStart, spanHasTeachingAtEnd).reifyWith(validSpan);
                 
                 if (!validSpan.isInstantiatedTo(0)) {
@@ -288,7 +282,7 @@ public class TeacherConstraintHandler {
         
         // Apply final constraint on maximum gaps if we have any spans
         if (!gapCounts.isEmpty()) {
-            IntVar maxGapCount = model.intVar("max_gaps_" + teacher.getName() + "_d" + day, 0, maxGaps);
+            IntVar maxGapCount = model.intVar(teacher.getName() + day, 0, maxGaps);
             model.max(maxGapCount, gapCounts.toArray(new IntVar[0])).post();
             
             // Final constraint: max gap count must not exceed maxGaps
@@ -329,8 +323,7 @@ public class TeacherConstraintHandler {
         }
         
         // Calculate total gaps for this span
-        IntVar spanGapCount = model.intVar("gaps_" + teacher.getName() + "_d" + day + 
-                                          "_s" + spanStart + "_e" + spanEnd, 0, maxGaps);
+        IntVar spanGapCount = model.intVar(teacher.getName() + day + spanStart + spanEnd, 0, maxGaps);
         
         model.ifThen(
             model.arithm(span, "=", 1),

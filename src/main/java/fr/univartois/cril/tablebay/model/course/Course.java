@@ -16,7 +16,7 @@ public class Course {
 
     private int totalHours;
     
-    @ManyToOne(fetch = FetchType.EAGER) // Par défaut, cela devrait être correctement défini
+    @ManyToOne(fetch = FetchType.EAGER) 
     @JoinColumn(name = "responsible_teacher_id")
     private Teacher responsible;
 
@@ -29,7 +29,7 @@ public class Course {
     @OneToOne(cascade = CascadeType.ALL)
     private CoursePart practical;
 
-    // Constructeur par défaut pour JPA
+    // Default Constructor
     public Course() {}
 
     public Course(String name, int totalHours, Teacher responsible) {

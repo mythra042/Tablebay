@@ -36,7 +36,7 @@ public class CourseConstraintHandler {
     }
     /**
      * Adds constraints to prevent overlapping sessions for the same course part
-     * Uses cumulative constraints to ensure that sessions of the same course don't overlap
+     * using cumulative constraint
      */
     private void courseNoOverlap(CoursePart cp, List<ScheduledCoursePart> sessions) {
         Task[] tasks = new Task[sessions.size()];
@@ -70,44 +70,40 @@ public class CourseConstraintHandler {
             }
         }
     }
-/**
- * Adds constraints to enforce that parallel courses are scheduled at the same time
- * @param courses List of course parts to be scheduled
- * @param coursePartsMap Mapping between course parts and their scheduled sessions
- */
-public void addParallelCourseConstraints(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
-    for (CoursePart cp : courses) {
-        List<CoursePart> parallelCourses = cp.getParallelCourseParts();
-        if (parallelCourses == null || parallelCourses.isEmpty()) {
-            continue;
-        }
-        
-        List<ScheduledCoursePart> sessions = coursePartsMap.get(cp);
-        if (sessions == null || sessions.isEmpty()) {
-            continue;
-        }
-        
-        for (CoursePart parallelCp : parallelCourses) {
-            List<ScheduledCoursePart> parallelSessions = coursePartsMap.get(parallelCp);
-            if (parallelSessions == null || parallelSessions.isEmpty() || (sessions.size() != parallelSessions.size())) {
+    /**
+     * Adds constraints to enforce that parallel courses are scheduled at the same time
+     * @param courses List of course parts to be scheduled
+     * @param coursePartsMap Mapping between course parts and their scheduled sessions
+     */
+    public void addParallelCourseConstraints(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+        for (CoursePart cp : courses) {
+            List<CoursePart> parallelCourses = cp.getParallelCourseParts();
+            List<ScheduledCoursePart> sessions = coursePartsMap.get(cp);
+
+            if (sessions == null || sessions.isEmpty() || parallelCourses == null || parallelCourses.isEmpty()) {
                 continue;
             }
             
-            for (int i = 0; i < sessions.size(); i++) {
-                IntVar startTime1 = sessions.get(i).getStartTime();
-                IntVar startTime2 = parallelSessions.get(i).getStartTime();
+            for (CoursePart parallelCp : parallelCourses) {
+                List<ScheduledCoursePart> parallelSessions = coursePartsMap.get(parallelCp);
+                if (parallelSessions == null || parallelSessions.isEmpty() || (sessions.size() != parallelSessions.size())) {
+                    continue;
+                }
                 
-                model.arithm(startTime1, "=", startTime2).post();
-                
-                IntVar room1 = sessions.get(i).getRoomIndex();
-                IntVar room2 = parallelSessions.get(i).getRoomIndex();
-                model.arithm(room1, "!=", room2).post();
+                for (int i = 0; i < sessions.size(); i++) {
+                    IntVar startTime1 = sessions.get(i).getStartTime();
+                    IntVar startTime2 = parallelSessions.get(i).getStartTime();
+                    
+                    model.arithm(startTime1, "=", startTime2).post();
+                    
+                    IntVar room1 = sessions.get(i).getRoomIndex();
+                    IntVar room2 = parallelSessions.get(i).getRoomIndex();
+                    model.arithm(room1, "!=", room2).post();
+                }
             }
         }
     }
-}
      /**
-     * Adds constraints to enforce the order between different parts of the same course.
      * This method ensures that course parts with lower order values  
      * are scheduled before parts with higher order values
      * @param courses List of course parts to be scheduled
@@ -117,17 +113,10 @@ public void addParallelCourseConstraints(List<CoursePart> courses, Map<CoursePar
         // Group course parts by their main course
         Map<Course, List<CoursePart>> coursePartsPerCourse = groupCoursePartsByCourse(courses);
         
-        // For each course, enforce ordering of its parts
         for (Map.Entry<Course, List<CoursePart>> entry : coursePartsPerCourse.entrySet()) {
             List<CoursePart> courseParts = entry.getValue();
-            
-            // Get parts with defined ordering
             List<CoursePart> orderedParts = getPartsWithOrder(courseParts);
-            
-            // Sort parts by their order value
             sortCoursePartsByOrder(orderedParts);
-            
-            // Apply ordering constraints
             applyOrderConstraints(orderedParts, courseParts, coursePartsMap);
         }
     }
@@ -174,8 +163,7 @@ public void addParallelCourseConstraints(List<CoursePart> courses, Map<CoursePar
     /**
      * Apply ordering constraints between course parts
      */
-    private void applyOrderConstraints(List<CoursePart> orderedParts, List<CoursePart> allParts, 
-                                     Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+    private void applyOrderConstraints(List<CoursePart> orderedParts, List<CoursePart> allParts, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         for (int i = 0; i < orderedParts.size(); i++) {
             CoursePart currentPart = orderedParts.get(i);
             
@@ -184,8 +172,6 @@ public void addParallelCourseConstraints(List<CoursePart> courses, Map<CoursePar
                 if (currentPart == otherPart) {
                     continue;
                 }
-                
-                // If the other part should come after the current part
                 if (shouldComeAfter(currentPart, otherPart)) {
                     enforceOrder(currentPart, otherPart, coursePartsMap);
                 }
@@ -204,8 +190,7 @@ public void addParallelCourseConstraints(List<CoursePart> courses, Map<CoursePar
     /**
      * Enforces that part2 must be scheduled after part1 has completed
      */
-    private void enforceOrder(CoursePart part1, CoursePart part2, 
-                            Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
+    private void enforceOrder(CoursePart part1, CoursePart part2, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         List<ScheduledCoursePart> sessions1 = coursePartsMap.get(part1);
         List<ScheduledCoursePart> sessions2 = coursePartsMap.get(part2);
         
@@ -227,21 +212,19 @@ public void addParallelCourseConstraints(List<CoursePart> courses, Map<CoursePar
      */
     private IntVar calculateLatestEndTime(CoursePart part, List<ScheduledCoursePart> sessions) {
         if (sessions.size() == 1) {
-            IntVar end = model.intVar("end_" + part.toString(), 0, maxPossibleSlot);
+            IntVar end = model.intVar(part.toString(), 0, maxPossibleSlot);
             model.arithm(end, "=", sessions.get(0).getStartTime(), "+", part.getSlotDuration()).post();
             return end;
         }
-        
-        // Create variables for the end time of each session
         List<IntVar> endTimes = new ArrayList<>();
         for (ScheduledCoursePart session : sessions) {
-            IntVar end = model.intVar("end_" + session.getCoursePart().toString(), 0, maxPossibleSlot);
+            IntVar end = model.intVar(session.getCoursePart().toString(), 0, maxPossibleSlot);
             model.arithm(end, "=", session.getStartTime(), "+", part.getSlotDuration()).post();
             endTimes.add(end);
         }
         
         // Find the maximum end time
-        IntVar maxEnd = model.intVar("max_end_" + part.toString(), 0, maxPossibleSlot);
+        IntVar maxEnd = model.intVar(part.toString(), 0, maxPossibleSlot);
         model.max(maxEnd, endTimes.toArray(new IntVar[0])).post();
         return maxEnd;
     }

@@ -44,7 +44,6 @@ public class ScheduledCoursePartFactory {
     public List<ScheduledCoursePart> createScheduledCourseParts(CoursePart coursePart) {
         List<ScheduledCoursePart> result = new ArrayList<>();
         
-        // Get constraints for the course part
         Teacher teacher = coursePart.getTeacher();
         List<Room> compatibleRooms = getCompatibleRooms(coursePart);
         List<StudentGroup> groups = coursePart.getGroups();
@@ -77,9 +76,9 @@ public class ScheduledCoursePartFactory {
                                                         List<Room> compatibleRooms, int sessionIndex) {
         String varName = String.format("%s_S%d", coursePart.toString(), sessionIndex);
         
-        IntVar startTime = model.intVar(varName + "_start", 0, maxSlotsPerWeek - 1);
+        IntVar startTime = model.intVar(varName, 0, maxSlotsPerWeek - 1);
         
-        IntVar roomIndex = model.intVar(varName + "_room", 0, compatibleRooms.size() - 1);
+        IntVar roomIndex = model.intVar(varName, 0, compatibleRooms.size() - 1);
         
         for (Integer blockedSlot : blockedSlots) {
             model.arithm(startTime, "!=", blockedSlot).post();
@@ -103,7 +102,7 @@ public class ScheduledCoursePartFactory {
     private List<Room> getCompatibleRooms(CoursePart coursePart) {
         List<Room> compatibleRooms = coursePart.getCompatibleRooms();
         
-        // If no specific rooms are defined, use all available rooms
+        // If no specific rooms are defined, use any available rooms
         if (compatibleRooms == null || compatibleRooms.isEmpty()) {
             return new ArrayList<>(allRooms);
         }

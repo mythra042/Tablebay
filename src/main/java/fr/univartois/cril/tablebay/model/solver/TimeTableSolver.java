@@ -60,7 +60,7 @@ public class TimeTableSolver {
     }
     
     /**
-     * Initializes the constraint solver model and data structures.
+     * Initializes the model and data structures.
      */
     private void initializeModel() {
         model = new Model("Timetable");
@@ -98,7 +98,7 @@ public class TimeTableSolver {
         
         initializeAllGroups();
         mapDirectCourseAssignments();
-        propagateSessionsThroughHierarchy();
+        propagateSessions();
     }
 
     /**
@@ -156,7 +156,7 @@ public class TimeTableSolver {
      * Propagate sessions through the group hierarchy
      * Parent groups share their sessions with child groups
      */
-    private void propagateSessionsThroughHierarchy() {
+    private void propagateSessions() {
         boolean changed;
         do {
             changed = false;
@@ -206,7 +206,7 @@ public class TimeTableSolver {
         // Room constraints
         roomHandler.roomsNoOverlap(allScheduledParts);
 
-        // Group constraints - using the built groupMap
+        // Group constraints
         groupHandler.addGroupHierarchyConstraints(courses, coursePartsMap, groupMap);
         groupHandler.addGroupNonOverlapConstraints(courses, coursePartsMap, groupMap);
     }

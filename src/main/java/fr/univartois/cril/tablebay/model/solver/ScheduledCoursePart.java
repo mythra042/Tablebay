@@ -138,8 +138,6 @@ public class ScheduledCoursePart {
         StringBuilder sb = new StringBuilder();
         sb.append("ScheduledCoursePart{");
         sb.append("coursePart=").append(coursePart);
-        sb.append(", startTime=").append(startTime.isInstantiated() ? startTime.getValue() : "unassigned");
-        sb.append(", roomIndex=").append(roomIndex.isInstantiated() ? roomIndex.getValue() : "unassigned");
         sb.append(", groups=").append(groups);
         sb.append('}');
         return sb.toString();
