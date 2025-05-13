@@ -86,6 +86,11 @@ public class Main {
         mathCM_L1.addCompatibleRoom(room1);
         mathCM_L1.addCompatibleRoom(room2);
         mathCM_L1.addGroup(l1);
+        l1.addChildGroup(l1td1);
+        l1.addChildGroup(l1td2);
+        l1.addChildGroup(l1td1tp1);
+        l1.addChildGroup(l1td1tp2);
+
         courseParts.add(mathCM_L1);
         
         CoursePart mathTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
