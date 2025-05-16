@@ -1,5 +1,6 @@
 package fr.univartois.cril.tablebay.model.course;
 
+import fr.univartois.cril.tablebay.model.group.StudentGroup;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 import jakarta.persistence.*;
 
@@ -29,7 +30,16 @@ public class Course {
     @OneToOne(cascade = CascadeType.ALL)
     private CoursePart practical;
 
-    // Default Constructor
+    @ManyToMany
+    @JoinTable(
+        name = "course_group",
+        joinColumns = @JoinColumn(name = "course_id"),
+        inverseJoinColumns = @JoinColumn(name = "group_id")
+    )
+    private List<StudentGroup> groups = new ArrayList<>();
+
+
+    // Constructeur par défaut pour JPA
     public Course() {}
 
     public Course(String name, int totalHours, Teacher responsible) {
@@ -104,6 +114,23 @@ public class Course {
         }
         return parts;
     }
+
+    public List<StudentGroup> getGroups() {
+        return groups;
+    }
+    
+    public void setGroups(List<StudentGroup> groups) {
+        this.groups = groups;
+    }
+    
+    public void addGroup(StudentGroup group) {
+        this.groups.add(group);
+    }
+    
+    public void addGroups(List<StudentGroup> groups) {
+        this.groups.addAll(groups);
+    }
+    
     
     @Override
     public String toString() {

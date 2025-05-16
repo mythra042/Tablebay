@@ -8,16 +8,18 @@ public class ScheduleViewDTO {
     private String room;    // nom de la salle
     private String day;     // LUNDI, MARDI...
     private String time;    // 08:00, 09:30...
+    private String group;
 
     public ScheduleViewDTO() {}
 
-    public ScheduleViewDTO(String course, String type, String teacher, String room, String day, String time) {
+    public ScheduleViewDTO(String course, String type, String teacher, String room, String day, String time, String group) {
         this.course = course != null ? course : "Unknown Course";
         this.type = type != null ? type : "?";
         this.teacher = teacher != null ? teacher : "?";
         this.room = room != null ? room : "?";
         this.day = day != null ? day : "?";
         this.time = time != null ? time : "?";
+        this.group = group != null ? group : "?";
     }
 
     public String getCourse() {
@@ -66,5 +68,13 @@ public class ScheduleViewDTO {
 
     public void setTime(String time) {
         this.time = time;
+    }
+
+    public String getGroup() {
+        return group;
+    }
+
+    public void setGroup(String group) {
+        this.group = group;
     }
 }

@@ -5,14 +5,19 @@ import fr.univartois.cril.tablebay.model.course.Course;
 import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.course.CoursePartOrder;
 import fr.univartois.cril.tablebay.model.course.CourseType;
+import fr.univartois.cril.tablebay.model.group.GroupType;
+import fr.univartois.cril.tablebay.model.group.StudentGroup;
 import fr.univartois.cril.tablebay.model.week.Week;
 import fr.univartois.cril.tablebay.repository.CourseRepository;
 import fr.univartois.cril.tablebay.repository.CoursePartRepository;
+import fr.univartois.cril.tablebay.repository.StudentGroupRepository;
 import fr.univartois.cril.tablebay.repository.WeekRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.Optional;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/courses")
@@ -21,11 +26,15 @@ public class WeeklyDistributionController {
     private final CourseRepository courseRepository;
     private final CoursePartRepository coursePartRepository;
     private final WeekRepository weekRepository;
+    private final StudentGroupRepository studentGroupRepository;
 
-    public WeeklyDistributionController(CourseRepository courseRepository, CoursePartRepository coursePartRepository, WeekRepository weekRepository) {
+
+    public WeeklyDistributionController(CourseRepository courseRepository, CoursePartRepository coursePartRepository, WeekRepository weekRepository, StudentGroupRepository studentGroupRepository) {
         this.courseRepository = courseRepository;
         this.coursePartRepository = coursePartRepository;
         this.weekRepository = weekRepository;
+        this.studentGroupRepository = studentGroupRepository;
+
     }
 
     @PostMapping("/{id}/weekly-distribution")
@@ -76,6 +85,25 @@ public class WeeklyDistributionController {
             case PRACTICAL -> part.setOrder(dto.getPracticalOrder() != null ? dto.getPracticalOrder() : CoursePartOrder.THIRD);
         }
         
+        if (course.getGroups() != null) {
+            switch (type) {
+                case LECTURE -> part.getGroups().addAll(
+                    course.getGroups().stream()
+                        .filter(g -> g.getParentGroup() == null && g.getType() == GroupType.LECTURE)
+                        .toList()
+                );
+                case TUTORIAL -> part.getGroups().addAll(
+                    course.getGroups().stream()
+                        .filter(g -> g.getType() == GroupType.TUTORIAL)
+                        .toList()
+                );
+                case PRACTICAL -> part.getGroups().addAll(
+                    course.getGroups().stream()
+                        .filter(g -> g.getType() == GroupType.PRACTICAL)
+                        .toList()
+                );
+            }
+        }
 
         if (isContiguous) {
             part.setContiguous(true);
@@ -104,4 +132,32 @@ public class WeeklyDistributionController {
     public ResponseEntity<String> handleLockedWeekException(LockedWeekException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
     }
+
+    @PutMapping("/{id}/groups")
+    public ResponseEntity<Void> assignGroupsToCourse(@PathVariable Long id, @RequestBody List<Long> groupIds) {
+        Optional<Course> optionalCourse = courseRepository.findById(id);
+        if (optionalCourse.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Course course = optionalCourse.get();
+        List<StudentGroup> groups = studentGroupRepository.findAllById(groupIds);
+        course.getGroups().clear();
+        course.getGroups().addAll(groups);
+        courseRepository.save(course);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{id}/groups")
+    public ResponseEntity<List<StudentGroup>> getGroupsForCourse(@PathVariable Long id) {
+        Optional<Course> optionalCourse = courseRepository.findById(id);
+        if (optionalCourse.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Course course = optionalCourse.get();
+        return ResponseEntity.ok(course.getGroups());
+    }
+
+
 }
