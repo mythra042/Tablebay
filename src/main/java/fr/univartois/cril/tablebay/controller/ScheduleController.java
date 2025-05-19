@@ -84,7 +84,14 @@ public class ScheduleController {
                 String time = String.format("%02d:%02d", 8 + (timeSlot / 2), (timeSlot % 2) * 30);
                 DayOfWeek day = DayOfWeek.of(dayIndex + 1);
     
-                return new ScheduleViewDTO(courseName, type, teacher, room, day.name(), time);
+                // Groupe principal concerné (le plus haut niveau s'il y en a plusieurs)
+                String groupName = part.getGroups().stream()
+                .filter(g -> g.getParentGroup() == null)
+                .map(g -> g.getName())
+                .findFirst()
+                .orElse("?");
+
+                return new ScheduleViewDTO(courseName, type, teacher, room, day.name(), time, groupName);
             })
             .collect(Collectors.toList());
     }
