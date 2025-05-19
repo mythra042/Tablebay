@@ -95,10 +95,6 @@ public class CourseConstraintHandler {
                     IntVar startTime2 = parallelSessions.get(i).getStartTime();
                     
                     model.arithm(startTime1, "=", startTime2).post();
-                    
-                    IntVar room1 = sessions.get(i).getRoomIndex();
-                    IntVar room2 = parallelSessions.get(i).getRoomIndex();
-                    model.arithm(room1, "!=", room2).post();
                 }
             }
         }
