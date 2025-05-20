@@ -4,7 +4,7 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
-
+!**/src/main/java/fr/univartois/cril/tablebay/model/tablebay/Main.java
 ### STS ###
 .apt_generated
 .classpath
