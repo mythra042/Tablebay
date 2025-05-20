@@ -58,38 +58,42 @@ public class TeacherConstraintHandler {
         for (Teacher teacher : teachers) {
             int maxDays = teacher.getMaxTaughtDays();
             List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher, courses, coursePartsMap);
-            if (sessions.isEmpty() || (maxDays >= 7)){
-                 continue;
+            
+            // Skip if no sessions or no actual constraint
+            if (sessions.isEmpty() || (maxDays >= 7)) {
+                continue;
             }
             
             // 0 = nothing planned on this day, else it's 1
-            IntVar[] teachingDayIndicators = new IntVar[7];
+            BoolVar[] teachingDayIndicators = model.boolVarArray(teacher.getName() + "_day", 7);
+            
             for (int day = 0; day < 7; day++) {
-                teachingDayIndicators[day] = model.intVar(teacher.getName() + day, 0, 1);
-            }
-            
-            // For each session, constraint the corresponding day variable to 1 if a session is scheduled on that day
-            for (ScheduledCoursePart session : sessions) {
-                IntVar startTime = session.getStartTime();
-                for (int day = 0; day < 7; day++) {
-                    // Day boundaries
-                    int dayStartSlot = day * slotsPerDay;
-                    int dayEndSlot = (day + 1) * slotsPerDay - 1;
+                // Calculate day bounds
+                int dayStartSlot = day * slotsPerDay;
+                int dayEndSlot = (day + 1) * slotsPerDay - 1;
+                
+                // Create an array of boolean variables indicating if each session starts on this day
+                BoolVar[] sessionOnThisDayVars = new BoolVar[sessions.size()];
+                for (int i = 0; i < sessions.size(); i++) {
+                    ScheduledCoursePart session = sessions.get(i);
+                    IntVar startTime = session.getStartTime();
                     
-                    // If startTime is within this day, then teachingDayIndicators[day]=1
-                    model.ifThen(
-                        model.and(
-                            model.arithm(startTime, ">=", dayStartSlot),
-                            model.arithm(startTime, "<=", dayEndSlot)
-                        ),
-                        model.arithm(teachingDayIndicators[day], "=", 1)
-                    );
+                    // Create a boolean variable indicating if this session starts on this day
+                    BoolVar sessionOnThisDay = model.boolVar(teacher.getName());
+                    
+                    // Link this boolean to whether the session starts on this day
+                    model.and(
+                        model.arithm(startTime, ">=", dayStartSlot),
+                        model.arithm(startTime, "<=", dayEndSlot)
+                    ).reifyWith(sessionOnThisDay);
+                    
+                    sessionOnThisDayVars[i] = sessionOnThisDay;
                 }
+                
+                // If any session is on this day, set the day indicator to 1
+                model.or(sessionOnThisDayVars).reifyWith(teachingDayIndicators[day]);
             }
-            
-            // Here we don't want the sum of teaching day to exceed maxTaughtDays
-            IntVar totalTeachingDays = model.intVar(teacher.getName(), 0, maxDays);
-            model.sum(teachingDayIndicators, "=", totalTeachingDays).post();
+            model.count(1, teachingDayIndicators, model.intVar(0, maxDays)).post();
         }
     }
     

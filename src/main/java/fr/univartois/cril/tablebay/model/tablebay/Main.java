@@ -41,7 +41,7 @@ public class Main {
         rooms.add(room8);
         
         List<Teacher> teachers = new ArrayList<>();
-        Teacher t1 = new Teacher("t1", "Durand", "math@univ.fr", "password", 0, 7, defaultAvailability,100);
+        Teacher t1 = new Teacher("t1", "Durand", "math@univ.fr", "password", 0, 1, defaultAvailability,100);
         Teacher t2 = new Teacher("t2", "Martin", "info@univ.fr", "password", 0, 7, defaultAvailability,100);
         Teacher t3 = new Teacher("t3", "Blanc", "phys@univ.fr", "password", 0, 7, defaultAvailability,100);
         Teacher t4 = new Teacher("t4", "Noir", "chimie@univ.fr", "password", 0, 7, defaultAvailability,100);
