@@ -65,10 +65,9 @@ public class TeacherConstraintHandler {
             }
             
             // 0 = nothing planned on this day, else it's 1
-            IntVar[] teachingDayIndicators = new IntVar[7];
+            BoolVar[] teachingDayIndicators = model.boolVarArray(teacher.getName() + "_day", 7);
+            
             for (int day = 0; day < 7; day++) {
-                teachingDayIndicators[day] = model.intVar(teacher.getName() + "_day" + day, 0, 1);
-                
                 // Calculate day bounds
                 int dayStartSlot = day * slotsPerDay;
                 int dayEndSlot = (day + 1) * slotsPerDay - 1;
@@ -92,18 +91,12 @@ public class TeacherConstraintHandler {
                 }
                 
                 // If any session is on this day, set the day indicator to 1
-                IntVar countSessions = model.intVar(teacher.getName() + "_count_day" + day, 0, sessions.size());
-                model.sum(sessionOnThisDayVars, "=", countSessions).post();
-                
-                // If countSessions > 0, then teachingDayIndicators[day] = 1
-                model.arithm(countSessions, ">", 0).reifyWith((BoolVar)(teachingDayIndicators[day]));
+                model.or(sessionOnThisDayVars).reifyWith(teachingDayIndicators[day]);
             }
-            
-            // Constrain the sum of teaching days
-            IntVar totalTeachingDays = model.intVar(teacher.getName() + "_total_days", 0, maxDays);
-            model.sum(teachingDayIndicators, "=", totalTeachingDays).post();
+            model.count(1, teachingDayIndicators, model.intVar(0, maxDays)).post();
         }
     }
+
     
     /**
      * Gets all scheduled course parts assigned to a specific teacher

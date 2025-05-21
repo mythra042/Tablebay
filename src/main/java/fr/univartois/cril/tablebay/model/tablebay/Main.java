@@ -150,7 +150,7 @@ public class Main {
         courseParts.add(javaCM_L1);
         
         // TD de Java pour L1
-        CoursePart javaTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart javaTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 2   , CoursePartOrder.SECOND);
         javaTD_L1_1.setCourse(javaCourse);
         javaTD_L1_1.setTeacher(martinProf);
         javaTD_L1_1.setCompatibleRooms(rooms);
@@ -381,6 +381,7 @@ public class Main {
         long durationInMillis = (endTime - startTime) / 1_000_000;
         
         System.out.println("Temps de résolution : " + durationInMillis + " ms");
+        System.out.println("Nb courseParts : " + courseParts.size());
 
     }
 }
