@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+
+// Just a temporary class to test my Main.java
 public class TimetableDisplayer {
     private final List<Room> rooms;
     private final int maxSlotPerDay;

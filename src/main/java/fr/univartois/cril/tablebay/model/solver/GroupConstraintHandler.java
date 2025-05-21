@@ -22,7 +22,6 @@ public class GroupConstraintHandler {
      * Adds constraints to ensure that group hierarchies are respected:
      * - All PRACTICAL groups of a TUTORIAL must attend the TUTORIAL sessions together
      * - All TUTORIAL groups of a LECTURE must attend the LECTURE sessions together
-     * 
      * @param courses List of course parts to schedule
      * @param coursePartsMap Map of course parts to their scheduled sessions
      * @param groupMap Map linking groups to their scheduled parts
@@ -36,10 +35,8 @@ public class GroupConstraintHandler {
             
             // Group synchronization based on course type
             if (coursePart.getType() == CourseType.LECTURE) {
-                // For lectures, all TUTORIAL groups and their PRACTICAL subgroups must attend together
                 synchronizeGroupSessions(coursePart, sessions, GroupType.TUTORIAL);
             } else if (coursePart.getType() == CourseType.TUTORIAL) {
-                // For tutorials, all PRACTICAL groups of the same TUTORIAL must attend together
                 synchronizeGroupSessions(coursePart, sessions, GroupType.PRACTICAL);
             }
         }
@@ -88,7 +85,6 @@ public class GroupConstraintHandler {
             IntVar referenceStartTime = firstSession.getStartTime();
             IntVar referenceRoom = firstSession.getRoomIndex();
             
-            // For multi-group sessions, reference and add constraints for each group
             for (StudentGroup group : groups) {
                 for (ScheduledCoursePart session : sessions) {
                     if (session.getGroups().contains(group)) {
@@ -116,25 +112,21 @@ public class GroupConstraintHandler {
             StudentGroup group = entry.getKey();
             List<ScheduledCoursePart> groupSessions = entry.getValue();
             
-            // Skip if no or only one session
             if (groupSessions == null || groupSessions.size() <= 1) {
                 continue;
             }
             
-            // Apply non-overlap constraints for sessions involving this group
             enforceNonOverlapForGroup(group, groupSessions);
         }
     }
     
     /**
-     * Enforces that sessions for a group don't overlap using the cumulative constraint,
-     * which is more efficient and reliable than the previous pair-wise constraints
+     * Enforces that sessions for a group don't overlap using a cumulative constraint
      * 
      * @param group The student group
      * @param sessions All sessions involving this group
      */
     private void enforceNonOverlapForGroup(StudentGroup group, List<ScheduledCoursePart> sessions) {
-        // Use tasks to model the sessions and ensure they don't overlap
         Task[] tasks = new Task[sessions.size()];
         IntVar[] heights = new IntVar[sessions.size()];
         
@@ -144,13 +136,10 @@ public class GroupConstraintHandler {
             IntVar start = session.getStartTime();
             int duration = cp.getSlotDuration();
             
-            // Create a task for this session
             tasks[i] = model.taskVar(start, duration);
             heights[i] = model.intVar(1);
         }
         
-        // The cumulative constraint ensures that at any point in time,
-        // the sum of resource usage doesn't exceed the capacity (1 in this case)
         IntVar capacity = model.intVar(1);
         model.cumulative(tasks, heights, capacity, true).post();
     }

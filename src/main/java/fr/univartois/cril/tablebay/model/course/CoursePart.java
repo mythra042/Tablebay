@@ -61,7 +61,8 @@ public class CoursePart {
 
     @Embedded
     private WeekAvailability availability = new WeekAvailability();
-
+    
+    // Default Constructor
     public CoursePart() {}
 
     public CoursePart(CourseType courseType, int duration, int nbSlots) {

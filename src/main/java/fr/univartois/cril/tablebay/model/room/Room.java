@@ -10,10 +10,8 @@ public class Room {
     private Long id;
 
 	private String name;
-
-    public Room() {
-        // Constructeur vide requis par JPA
-    }
+    // Default Constructor
+    public Room() {}
 
     public Room(String name) {
         this.name = name;
