@@ -62,7 +62,7 @@ public class Main {
         List<Teacher> teachers = new ArrayList<>();
         
         // Création d'enseignants avec différentes disponibilités et charges
-        Teacher martinProf = new Teacher("MARTIN", "Jean", "jean.martin@univ.fr", "password", 0, 5, defaultAvailability, 100);
+        Teacher martinProf = new Teacher("MARTIN", "Jean", "jean.martin@univ.fr", "password", 0, 5, defaultAvailability, 10);
         Teacher dupontProf = new Teacher("DUPONT", "Marie", "marie.dupont@univ.fr", "password", 0, 5, defaultAvailability, 100);
         Teacher durandProf = new Teacher("DURAND", "Thomas", "thomas.durand@univ.fr", "password", 0, 5, defaultAvailability, 100);
         Teacher lepicProf = new Teacher("LEPIC", "Sophie", "sophie.lepic@univ.fr", "password", 0, 5, defaultAvailability, 100);
@@ -142,7 +142,7 @@ public class Main {
         Course javaCourse = new Course("Programmation Java", 45, martinProf);
         
         // CM de Java pour L1
-        CoursePart javaCM_L1 = new CoursePart(CourseType.LECTURE, 2, 1, CoursePartOrder.FIRST);
+        CoursePart javaCM_L1 = new CoursePart(CourseType.LECTURE, 2, 5);
         javaCM_L1.setCourse(javaCourse);
         javaCM_L1.setTeacher(martinProf);
         javaCM_L1.setCompatibleRooms(rooms);
@@ -150,7 +150,7 @@ public class Main {
         courseParts.add(javaCM_L1);
         
         // TD de Java pour L1
-        CoursePart javaTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart javaTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         javaTD_L1_1.setCourse(javaCourse);
         javaTD_L1_1.setTeacher(martinProf);
         javaTD_L1_1.setCompatibleRooms(rooms);
@@ -158,7 +158,7 @@ public class Main {
         javaTD_L1_1.addGroup(L1_TD1);
         courseParts.add(javaTD_L1_1);
         
-        CoursePart javaTD_L1_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart javaTD_L1_2 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         javaTD_L1_2.setCourse(javaCourse);
         javaTD_L1_2.setTeacher(dupontProf);
         javaTD_L1_2.addCompatibleRoom(td2);
@@ -166,7 +166,7 @@ public class Main {
         javaTD_L1_2.addGroup(L1_TD2);
         courseParts.add(javaTD_L1_2);
         
-        CoursePart javaTD_L1_3 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart javaTD_L1_3 = new CoursePart(CourseType.TUTORIAL, 2, 8);
         javaTD_L1_3.setCourse(javaCourse);
         javaTD_L1_3.setTeacher(durandProf);
         javaTD_L1_3.setCompatibleRooms(rooms);
@@ -177,10 +177,9 @@ public class Main {
         // Les TD doivent être parallèles
         javaTD_L1_1.addMutualParallelCoursePart(javaTD_L1_2);
         javaTD_L1_1.addMutualParallelCoursePart(javaTD_L1_3);
-        javaTD_L1_2.addMutualParallelCoursePart(javaTD_L1_3);
         
         // TP de Java pour L1-TD1
-        CoursePart javaTP_L1_TD1_1 = new CoursePart(CourseType.PRACTICAL, 2, 1, CoursePartOrder.THIRD);
+        CoursePart javaTP_L1_TD1_1 = new CoursePart(CourseType.PRACTICAL, 2, 3);
         javaTP_L1_TD1_1.setCourse(javaCourse);
         javaTP_L1_TD1_1.setTeacher(martinProf);
         javaTP_L1_TD1_1.setCompatibleRooms(rooms);
@@ -188,7 +187,7 @@ public class Main {
         javaTP_L1_TD1_1.addGroup(L1_TD1_TP1);
         courseParts.add(javaTP_L1_TD1_1);
         
-        CoursePart javaTP_L1_TD1_2 = new CoursePart(CourseType.PRACTICAL, 2, 1, CoursePartOrder.THIRD);
+        CoursePart javaTP_L1_TD1_2 = new CoursePart(CourseType.PRACTICAL, 2, 3);
         javaTP_L1_TD1_2.setCourse(javaCourse);
         javaTP_L1_TD1_2.setTeacher(lepicProf);
         javaTP_L1_TD1_2.setCompatibleRooms(rooms);
@@ -203,7 +202,7 @@ public class Main {
         Course algoCourse = new Course("Algorithmes", 40, lepicProf);
         
         // CM d'Algorithmes pour L1
-        CoursePart algoCM_L1 = new CoursePart(CourseType.LECTURE, 2, 1, CoursePartOrder.FIRST);
+        CoursePart algoCM_L1 = new CoursePart(CourseType.LECTURE, 2, 5);
         algoCM_L1.setCourse(algoCourse);
         algoCM_L1.setTeacher(lepicProf);
         algoCM_L1.setCompatibleRooms(rooms);
@@ -211,7 +210,7 @@ public class Main {
         courseParts.add(algoCM_L1);
         
         // TD d'Algorithmes pour L1
-        CoursePart algoTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart algoTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         algoTD_L1_1.setCourse(algoCourse);
         algoTD_L1_1.setTeacher(lepicProf);
         algoTD_L1_1.setCompatibleRooms(rooms);
@@ -219,7 +218,7 @@ public class Main {
         algoTD_L1_1.addGroup(L1_TD1);
         courseParts.add(algoTD_L1_1);
         
-        CoursePart algoTD_L1_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart algoTD_L1_2 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         algoTD_L1_2.setCourse(algoCourse);
         algoTD_L1_2.setTeacher(dupontProf);
         algoTD_L1_2.setCompatibleRooms(rooms);
@@ -227,7 +226,7 @@ public class Main {
         algoTD_L1_2.addGroup(L1_TD2);
         courseParts.add(algoTD_L1_2);
         
-        CoursePart algoTD_L1_3 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart algoTD_L1_3 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         algoTD_L1_3.setCourse(algoCourse);
         algoTD_L1_3.setTeacher(martinProf);
         algoTD_L1_3.setCompatibleRooms(rooms);
@@ -244,7 +243,7 @@ public class Main {
         Course bddCourse = new Course("Bases de Données", 35, dupontProf);
         
         // CM de Base de Données pour L2
-        CoursePart bddCM_L2 = new CoursePart(CourseType.LECTURE, 2, 1, CoursePartOrder.FIRST);
+        CoursePart bddCM_L2 = new CoursePart(CourseType.LECTURE, 2, 4);
         bddCM_L2.setCourse(bddCourse);
         bddCM_L2.setTeacher(dupontProf);
         bddCM_L2.setCompatibleRooms(rooms);
@@ -252,7 +251,7 @@ public class Main {
         courseParts.add(bddCM_L2);
         
         // TD de Base de Données pour L2
-        CoursePart bddTD_L2_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart bddTD_L2_1 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         bddTD_L2_1.setCourse(bddCourse);
         bddTD_L2_1.setTeacher(dupontProf);
         bddTD_L2_1.setCompatibleRooms(rooms);
@@ -260,26 +259,37 @@ public class Main {
         bddTD_L2_1.addGroup(L2_TD1);
         courseParts.add(bddTD_L2_1);
         
-        CoursePart bddTD_L2_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart bddTD_L2_2 = new CoursePart(CourseType.TUTORIAL, 2, 5 );
         bddTD_L2_2.setCourse(bddCourse);
         bddTD_L2_2.setTeacher(blancProf);
         bddTD_L2_2.setCompatibleRooms(rooms);
         bddTD_L2_2.setCompatibleRooms(rooms);
         bddTD_L2_2.addGroup(L2_TD2);
         courseParts.add(bddTD_L2_2);
-        
+        CoursePart bddTD_L2_4 = new CoursePart(CourseType.TUTORIAL, 2, 5 );
+        bddTD_L2_2.setCourse(bddCourse);
+        bddTD_L2_2.setTeacher(blancProf);
+        bddTD_L2_2.setCompatibleRooms(rooms);
+        bddTD_L2_2.setCompatibleRooms(rooms);
+        bddTD_L2_2.addGroup(L2_TD2);
+        courseParts.add(bddTD_L2_4);
         // Les TD doivent être parallèles
         bddTD_L2_1.addMutualParallelCoursePart(bddTD_L2_2);
         
         // TP de Base de Données pour L2
-        CoursePart bddTP_L2_TD1_1 = new CoursePart(CourseType.PRACTICAL, 2, 1, CoursePartOrder.THIRD);
+        CoursePart bddTP_L2_TD1_1 = new CoursePart(CourseType.PRACTICAL, 2, 1);
         bddTP_L2_TD1_1.setCourse(bddCourse);
         bddTP_L2_TD1_1.setTeacher(dupontProf);
         bddTP_L2_TD1_1.setCompatibleRooms(rooms);
         bddTP_L2_TD1_1.addGroup(L2_TD1_TP1);
         courseParts.add(bddTP_L2_TD1_1);
-        
-        CoursePart bddTP_L2_TD1_2 = new CoursePart(CourseType.PRACTICAL, 2, 1, CoursePartOrder.THIRD);
+        CoursePart bddTP_L2_TD1_11 = new CoursePart(CourseType.PRACTICAL, 2, 3);
+        bddTP_L2_TD1_1.setCourse(bddCourse);
+        bddTP_L2_TD1_1.setTeacher(dupontProf);
+        bddTP_L2_TD1_1.setCompatibleRooms(rooms);
+        bddTP_L2_TD1_1.addGroup(L2_TD1_TP1);
+        courseParts.add(bddTP_L2_TD1_11);
+        CoursePart bddTP_L2_TD1_2 = new CoursePart(CourseType.PRACTICAL, 2, 1);
         bddTP_L2_TD1_2.setCourse(bddCourse);
         bddTP_L2_TD1_2.setTeacher(blancProf);
         bddTP_L2_TD1_2.setCompatibleRooms(rooms);
@@ -293,7 +303,7 @@ public class Main {
         Course mathCourse = new Course("Mathématiques", 30, blancProf);
         
         // CM de Mathématiques pour L1
-        CoursePart mathCM_L1 = new CoursePart(CourseType.LECTURE, 2, 1, CoursePartOrder.FIRST);
+        CoursePart mathCM_L1 = new CoursePart(CourseType.LECTURE, 2, 1);
         mathCM_L1.setCourse(mathCourse);
         mathCM_L1.setTeacher(blancProf);
         mathCM_L1.setCompatibleRooms(rooms);
@@ -301,21 +311,21 @@ public class Main {
         courseParts.add(mathCM_L1);
         
         // TD de Mathématiques pour L1
-        CoursePart mathTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart mathTD_L1_1 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         mathTD_L1_1.setCourse(mathCourse);
         mathTD_L1_1.setTeacher(blancProf);
         mathTD_L1_1.setCompatibleRooms(rooms);
         mathTD_L1_1.addGroup(L1_TD1);
         courseParts.add(mathTD_L1_1);
         
-        CoursePart mathTD_L1_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart mathTD_L1_2 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         mathTD_L1_2.setCourse(mathCourse);
         mathTD_L1_2.setTeacher(durandProf);
         mathTD_L1_2.setCompatibleRooms(rooms);
         mathTD_L1_2.addGroup(L1_TD2);
         courseParts.add(mathTD_L1_2);
         
-        CoursePart mathTD_L1_3 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart mathTD_L1_3 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         mathTD_L1_3.setCourse(mathCourse);
         mathTD_L1_3.setTeacher(lepicProf);
         mathTD_L1_3.setCompatibleRooms(rooms);
@@ -331,7 +341,7 @@ public class Main {
         Course webCourse = new Course("Programmation Web", 38, durandProf);
         
         // CM de Programmation Web pour L2
-        CoursePart webCM_L2 = new CoursePart(CourseType.LECTURE, 2, 1, CoursePartOrder.FIRST);
+        CoursePart webCM_L2 = new CoursePart(CourseType.LECTURE, 2, 1);
         webCM_L2.setCourse(webCourse);
         webCM_L2.setTeacher(durandProf);
         webCM_L2.setCompatibleRooms(rooms);
@@ -339,14 +349,14 @@ public class Main {
         courseParts.add(webCM_L2);
         
         // TD de Programmation Web pour L2
-        CoursePart webTD_L2_1 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart webTD_L2_1 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         webTD_L2_1.setCourse(webCourse);
         webTD_L2_1.setTeacher(durandProf);
         webTD_L2_1.setCompatibleRooms(rooms);
         webTD_L2_1.addGroup(L2_TD1);
         courseParts.add(webTD_L2_1);
         
-        CoursePart webTD_L2_2 = new CoursePart(CourseType.TUTORIAL, 2, 1, CoursePartOrder.SECOND);
+        CoursePart webTD_L2_2 = new CoursePart(CourseType.TUTORIAL, 2, 1);
         webTD_L2_2.setCourse(webCourse);
         webTD_L2_2.setTeacher(martinProf);
         webTD_L2_2.setCompatibleRooms(rooms);
@@ -357,14 +367,14 @@ public class Main {
         webTD_L2_1.addMutualParallelCoursePart(webTD_L2_2);
         
         // TP de Programmation Web pour L2
-        CoursePart webTP_L2_TD1_1 = new CoursePart(CourseType.PRACTICAL, 2, 1, CoursePartOrder.THIRD);
+        CoursePart webTP_L2_TD1_1 = new CoursePart(CourseType.PRACTICAL, 2, 1);
         webTP_L2_TD1_1.setCourse(webCourse);
         webTP_L2_TD1_1.setTeacher(durandProf);
         webTP_L2_TD1_1.setCompatibleRooms(rooms);
         webTP_L2_TD1_1.addGroup(L2_TD1_TP1);
         courseParts.add(webTP_L2_TD1_1);
         
-        CoursePart webTP_L2_TD1_2 = new CoursePart(CourseType.PRACTICAL, 2, 1, CoursePartOrder.THIRD);
+        CoursePart webTP_L2_TD1_2 = new CoursePart(CourseType.PRACTICAL, 2, 1);
         webTP_L2_TD1_2.setCourse(webCourse);
         webTP_L2_TD1_2.setTeacher(martinProf);
         webTP_L2_TD1_2.setCompatibleRooms(rooms);
@@ -379,8 +389,12 @@ public class Main {
         solver.solve();
         long endTime = System.nanoTime();
         long durationInMillis = (endTime - startTime) / 1_000_000;
-        
+        int totalSlots = 0;
+        for (CoursePart coursePart : courseParts) {
+            totalSlots += coursePart.getNbSlots();
+        }
         System.out.println("Temps de résolution : " + durationInMillis + " ms");
-
+        System.out.println("Nb CoursePart : " + courseParts.size()); 
+        System.out.println("Nb total de slots : " + totalSlots);
     }
 }
