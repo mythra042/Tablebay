@@ -8,8 +8,10 @@ import fr.univartois.cril.tablebay.model.course.CoursePart;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Collections;
 
 public class TeacherConstraintHandler {
     private final Model model;
@@ -57,10 +59,9 @@ public class TeacherConstraintHandler {
     public void limitTeachingDaysPerWeek(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         for (Teacher teacher : teachers) {
             int maxDays = teacher.getMaxTaughtDays();
-            if (maxDays >= 7) continue; // No effective constraint
             
             List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher, courses, coursePartsMap);
-            if (sessions.isEmpty()) continue;
+            if (maxDays >= 7 || sessions.isEmpty()) continue;
             
             // Create boolean variables for each day more efficiently
             BoolVar[] teachingDays = new BoolVar[7];
@@ -68,7 +69,7 @@ public class TeacherConstraintHandler {
                 teachingDays[day] = model.boolVar(teacher.getName() + "_teaches_day_" + day);
                 
                 // Link directly with sessions of this day
-                linkDayToSessions(teacher, day, sessions, teachingDays[day]);
+                linkDayToSessions(day, sessions, teachingDays[day]);
             }
             
             // Use count constraint to limit the number of teaching days
@@ -81,7 +82,7 @@ public class TeacherConstraintHandler {
     /**
      * Optimized day-sessions linking
      */
-    private void linkDayToSessions(Teacher teacher, int day, List<ScheduledCoursePart> sessions, BoolVar teachingDay) {
+    private void linkDayToSessions(int day, List<ScheduledCoursePart> sessions, BoolVar teachingDay) {
         int dayStart = day * slotsPerDay;
         int dayEnd = (day + 1) * slotsPerDay - 1;
         
@@ -139,10 +140,9 @@ public class TeacherConstraintHandler {
     public void limitGapsPerDay(List<CoursePart> courses, Map<CoursePart, List<ScheduledCoursePart>> coursePartsMap) {
         for (Teacher teacher : teachers) {
             int maxGaps = teacher.getMaxGaps();
-            if (maxGaps >= slotsPerDay) continue; // No effective constraint
-            
             List<ScheduledCoursePart> sessions = getSessionsForTeacher(teacher, courses, coursePartsMap);
-            if (sessions.size() <= 1) continue; // No possible gaps
+
+            if (maxGaps >= slotsPerDay || sessions.size() <= 1) continue; 
             
             for (int day = 0; day < 7; day++) {
                 constrainGapsForDay(teacher, sessions, day, maxGaps);
@@ -236,7 +236,7 @@ public class TeacherConstraintHandler {
         BoolVar hasCoursesAfter = model.boolVar();
         List<BoolVar> coursesAfter = new ArrayList<>();
         for (int i = slot + 1; i < slotOccupied.length; i++) {
-            coursesAfter.add(slotOccupied[i]);
+            Collections.addAll(coursesAfter, Arrays.copyOfRange(slotOccupied, slot + 1, slotOccupied.length));
         }
         if (!coursesAfter.isEmpty()) {
             model.max(hasCoursesAfter, coursesAfter.toArray(new BoolVar[0])).post();
