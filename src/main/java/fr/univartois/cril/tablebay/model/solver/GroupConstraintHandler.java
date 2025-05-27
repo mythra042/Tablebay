@@ -109,24 +109,22 @@ public class GroupConstraintHandler {
                                             Map<StudentGroup, List<ScheduledCoursePart>> groupMap) {
         // For each group, ensure no overlap in their schedule
         for (Map.Entry<StudentGroup, List<ScheduledCoursePart>> entry : groupMap.entrySet()) {
-            StudentGroup group = entry.getKey();
             List<ScheduledCoursePart> groupSessions = entry.getValue();
             
             if (groupSessions == null || groupSessions.size() <= 1) {
                 continue;
             }
             
-            enforceNonOverlapForGroup(group, groupSessions);
+            enforceNonOverlapForGroup(groupSessions);
         }
     }
     
     /**
      * Enforces that sessions for a group don't overlap using a cumulative constraint
      * 
-     * @param group The student group
      * @param sessions All sessions involving this group
      */
-    private void enforceNonOverlapForGroup(StudentGroup group, List<ScheduledCoursePart> sessions) {
+    private void enforceNonOverlapForGroup(List<ScheduledCoursePart> sessions) {
         Task[] tasks = new Task[sessions.size()];
         IntVar[] heights = new IntVar[sessions.size()];
         

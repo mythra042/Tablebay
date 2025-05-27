@@ -57,8 +57,7 @@ public class CourseConstraintHandler {
      * Adds contiguity constraints if the course part is marked as contiguous
      */
     private void enforceContiguityIfNeeded(CoursePart cp, List<ScheduledCoursePart> sessions) {
-        if (Boolean.TRUE.equals(cp.isContiguous())) {
-            if (sessions.size() > 1) {
+        if (cp.isContiguous() && sessions.size() > 1) {
                 sessions.sort((s1, s2) -> s1.getStartTime().getId() - s2.getStartTime().getId());
 
                 for (int i = 0; i < sessions.size() - 1; i++) {
@@ -66,7 +65,6 @@ public class CourseConstraintHandler {
                     IntVar start2 = sessions.get(i + 1).getStartTime();
                     int duration1 = cp.getSlotDuration();
                     model.arithm(start2, "=", start1, "+", duration1).post();
-                }
             }
         }
     }

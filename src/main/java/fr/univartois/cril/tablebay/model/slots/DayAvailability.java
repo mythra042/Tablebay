@@ -92,7 +92,7 @@ public class DayAvailability implements Serializable {
      */
     public void copyTo(DayAvailability other) {
         for (int i = 0; i < availability.length; i++) {
-            other.availability[i] = this.availability[i];
+            other.availability = Arrays.copyOf(this.availability, this.availability.length);
         }
     }
 
