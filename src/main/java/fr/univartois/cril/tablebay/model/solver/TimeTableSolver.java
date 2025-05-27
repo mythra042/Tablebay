@@ -138,17 +138,44 @@ public class TimeTableSolver {
         for (CoursePart cp : courses) {
             List<ScheduledCoursePart> sessions = coursePartsMap.get(cp);
             
-            if (sessions != null && cp.getGroups() != null) {
-                for (ScheduledCoursePart session : sessions) {
-                    // Add this session to all groups it's directly assigned to
-                    for (StudentGroup group : session.getGroups()) {
-                        List<ScheduledCoursePart> groupSessions = groupMap.get(group);
-                        if (groupSessions != null && !groupSessions.contains(session)) {
-                            groupSessions.add(session);
-                        }
-                    }
-                }
+            if (shouldProcessCoursePart(cp, sessions)) {
+                mapSessionsToGroups(sessions);
             }
+        }
+    }
+
+    /**
+     * Check if a course part should be processed for group mapping
+     */
+    private boolean shouldProcessCoursePart(CoursePart cp, List<ScheduledCoursePart> sessions) {
+        return sessions != null && cp.getGroups() != null;
+    }
+
+    /**
+     * Map sessions to their assigned groups
+     */
+    private void mapSessionsToGroups(List<ScheduledCoursePart> sessions) {
+        for (ScheduledCoursePart session : sessions) {
+            addSessionToAssignedGroups(session);
+        }
+    }
+
+    /**
+     * Add a session to all groups it's directly assigned to
+     */
+    private void addSessionToAssignedGroups(ScheduledCoursePart session) {
+        for (StudentGroup group : session.getGroups()) {
+            addSessionToGroup(session, group);
+        }
+    }
+
+    /**
+     * Add a session to a specific group if not already present
+     */
+    private void addSessionToGroup(ScheduledCoursePart session, StudentGroup group) {
+        List<ScheduledCoursePart> groupSessions = groupMap.get(group);
+        if (groupSessions != null && !groupSessions.contains(session)) {
+            groupSessions.add(session);
         }
     }
     
@@ -173,20 +200,58 @@ public class TimeTableSolver {
         boolean changed = false;
         
         for (StudentGroup parentGroup : groupMap.keySet()) {
-            if (parentGroup.getChildGroups() != null && !parentGroup.getChildGroups().isEmpty()) {
-                List<ScheduledCoursePart> parentSessions = groupMap.get(parentGroup);
-                
-                for (StudentGroup childGroup : parentGroup.getChildGroups()) {
-                    List<ScheduledCoursePart> childSessions = groupMap.get(childGroup);
-                    if (childSessions != null) {
-                        for (ScheduledCoursePart session : parentSessions) {
-                            if (!childSessions.contains(session)) {
-                                childSessions.add(session);
-                                changed = true;
-                            }
-                        }
-                    }
-                }
+            if (hasChildGroups(parentGroup)) {
+                changed |= propagateParentSessionsToChildren(parentGroup);
+            }
+        }
+        
+        return changed;
+    }
+
+    /**
+     * Check if a parent group has child groups
+     */
+    private boolean hasChildGroups(StudentGroup parentGroup) {
+        return parentGroup.getChildGroups() != null && !parentGroup.getChildGroups().isEmpty();
+    }
+
+    /**
+     * Propagate sessions from a parent group to all its children
+     */
+    private boolean propagateParentSessionsToChildren(StudentGroup parentGroup) {
+        boolean changed = false;
+        List<ScheduledCoursePart> parentSessions = groupMap.get(parentGroup);
+        
+        for (StudentGroup childGroup : parentGroup.getChildGroups()) {
+            changed |= addParentSessionsToChild(childGroup, parentSessions);
+        }
+        
+        return changed;
+    }
+
+    /**
+     * Add parent sessions to a child group if they don't already exist
+     */
+    private boolean addParentSessionsToChild(StudentGroup childGroup, List<ScheduledCoursePart> parentSessions) {
+        List<ScheduledCoursePart> childSessions = groupMap.get(childGroup);
+        
+        if (childSessions == null) {
+            return false;
+        }
+        
+        return addMissingSessions(childSessions, parentSessions);
+    }
+
+    /**
+     * Add sessions that are missing from the target list
+     */
+    private boolean addMissingSessions(List<ScheduledCoursePart> targetSessions, List<ScheduledCoursePart> sourceSessions) {
+        boolean changed = false;
+        
+        for (ScheduledCoursePart session : sourceSessions) {
+            if (!targetSessions.contains(session)) {
+                targetSessions.add(session);
+                changed = true;
             }
         }
         
@@ -223,7 +288,6 @@ public class TimeTableSolver {
             
             
             timetableDisplayer.displayTeachersTimetables(teachers, courses, coursePartsMap);
-            //timetableDisplayer.displayRoomsTimetables(allScheduledParts);
             timetableDisplayer.displayGroupsTimetables(groupMap);
         } else {
             System.out.println("UNSAT!");
