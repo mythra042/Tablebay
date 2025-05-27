@@ -20,7 +20,13 @@ public enum CoursePartOrder {
         return value;
     }
     
-
+    /**
+     * Returns the CoursePartOrder constant that corresponds to the given integer value.
+     * Searches through all enum values to find a match based on the value returned by getValue().
+     *
+     * @param value the integer value to match against the enum constants
+     * @return the CoursePartOrder enum constant with the matching value, or NONE if no match is found
+    */
     public static CoursePartOrder fromValue(int value) {
         for (CoursePartOrder order : CoursePartOrder.values()) {
             if (order.getValue() == value) {

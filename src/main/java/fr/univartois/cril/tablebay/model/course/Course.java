@@ -39,7 +39,7 @@ public class Course {
     private List<StudentGroup> groups = new ArrayList<>();
 
 
-    // Constructeur par défaut pour JPA
+    // Default constructor
     public Course() {}
 
     public Course(String name, int totalHours, Teacher responsible) {
@@ -101,6 +101,7 @@ public class Course {
         }
     }
     
+    // return all CoursePart linked to that Course
     public List<CoursePart> getAllCourseParts() {
         List<CoursePart> parts = new ArrayList<>();
         if (lecture != null){

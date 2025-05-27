@@ -241,17 +241,34 @@ public class CoursePart {
     public List<CoursePart> getParallelCourseParts() {
         return parallelCourseParts;
     }
-    
+    /**
+     * Sets the list of parallel course parts for this course part.
+     * Replaces the existing list with the provided list.
+     *
+     * @param parallelCourseParts the list of course parts that need to be taken in parallel with this course part
+    */
     public void setParallelCourseParts(List<CoursePart> parallelCourseParts) {
         this.parallelCourseParts = parallelCourseParts;
     }
-    
+
+    /**
+     * Adds a course part to the list of parallel course parts
+     * This is a one-way relationship - the added course part will not automatically
+     * have this course part added to its parallel list.
+     *
+     * @param coursePart the course part to add to the parallel course parts list
+    */
     public void addParallelCoursePart(CoursePart coursePart) {
         if (!this.parallelCourseParts.contains(coursePart)) {
             this.parallelCourseParts.add(coursePart);
         }
     }
     
+    /**
+     * Adds a course part to the list of parallel course parts with a mutual relationship.
+     *
+     * @param coursePart the course part to establish a mutual parallel relationship with
+    */
     public void addMutualParallelCoursePart(CoursePart coursePart) {
         if (!this.parallelCourseParts.contains(coursePart)) {
             this.parallelCourseParts.add(coursePart);
