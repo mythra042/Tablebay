@@ -6,6 +6,8 @@ import fr.univartois.cril.tablebay.model.slots.Availability;
 import fr.univartois.cril.tablebay.model.slots.WeekAvailability;
 import fr.univartois.cril.tablebay.model.teacher.Teacher;
 import fr.univartois.cril.tablebay.repository.TeacherRepository;
+import io.swagger.v3.oas.annotations.Operation;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,6 +29,7 @@ public class AvailabilityController {
     }
 
     @GetMapping("/{teacherId}")
+    @Operation(summary = "Consulter la disponibilité brute", description = "Retourne les disponibilités de l’enseignant sous forme brute (codes).")
     public ResponseEntity<AvailabilityDTO> getAvailability(@PathVariable Long teacherId) {
         Teacher teacher = teacherRepository.findById(teacherId).orElse(null);
         if (teacher == null) {
@@ -47,6 +50,7 @@ public class AvailabilityController {
     }
 
     @PutMapping("/{teacherId}")
+    @Operation(summary = "Mettre à jour la disponibilité", description = "Modifie les créneaux de disponibilité d’un enseignant.")
     public ResponseEntity<Void> updateAvailability(@PathVariable Long teacherId, @RequestBody AvailabilityDTO dto) {
         Teacher teacher = teacherRepository.findById(teacherId).orElse(null);
         if (teacher == null) {
@@ -67,6 +71,7 @@ public class AvailabilityController {
     }
 
     @GetMapping("/{teacherId}/readable")
+    @Operation(summary = "Consulter la disponibilité lisible", description = "Retourne la disponibilité de l’enseignant au format compréhensible.")
     public ResponseEntity<List<AvailabilityViewDTO>> getAvailabilityReadable(@PathVariable Long teacherId) {
         Teacher teacher = teacherRepository.findById(teacherId).orElse(null);
         if (teacher == null) {

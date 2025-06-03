@@ -7,6 +7,8 @@ import fr.univartois.cril.tablebay.model.room.Room;
 import fr.univartois.cril.tablebay.repository.CoursePartRepository;
 import fr.univartois.cril.tablebay.repository.RoomRepository;
 import fr.univartois.cril.tablebay.service.WeekValidator;
+import io.swagger.v3.oas.annotations.Operation;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,16 +33,19 @@ public class CoursePartController {
     }
 
     @PostMapping
+    @Operation(summary = "(Legacy) Créer une partie de cours", description = "Ajoute une nouvelle partie de cours (CM, TD ou TP) normalement fait avec weeklydistribution mais si besoin on peut ici en creer un seul.")
     public CoursePart createCoursePart(@RequestBody CoursePart coursePart) {
         return coursePartRepository.save(coursePart);
     }
 
     @GetMapping
+    @Operation(summary = "Lister les parties de cours", description = "Retourne toutes les parties de cours enregistrées.")
     public List<CoursePart> getAllCourseParts() {
         return coursePartRepository.findAll();
     }
 
     @GetMapping("/{id}/rooms")
+    @Operation(summary = "Lister les salles d’un cours", description = "Retourne les salles assignées à un cours ou ses parties.")
     public ResponseEntity<List<Room>> getCompatibleRooms(@PathVariable Long id) {
         return coursePartRepository.findById(id)
                 .map(cp -> ResponseEntity.ok(cp.getCompatibleRooms()))
@@ -48,6 +53,7 @@ public class CoursePartController {
     }
 
     @PutMapping("/{id}/rooms")
+    @Operation(summary = "Définir les salles d’un cours", description = "Modifie les salles associées à une partie de cours (CM, TD, TP).")
     public ResponseEntity<Void> updateCompatibleRooms(@PathVariable Long id, @RequestBody List<Long> roomIds) {
         Optional<CoursePart> optionalCp = coursePartRepository.findById(id);
         if (!optionalCp.isPresent()) {
@@ -65,6 +71,7 @@ public class CoursePartController {
     }
 
     @PutMapping("/{id}/availability")
+    @Operation(summary = "Définir la disponibilité d’un cours", description = "Spécifie les créneaux disponibles pour une partie de cours.")
     public ResponseEntity<Void> updateAvailability(@PathVariable Long id, @RequestBody CoursePartAvailabilityDTO dto) {
         var cpOptional = coursePartRepository.findById(id);
         if (cpOptional.isEmpty()) return ResponseEntity.notFound().build();
@@ -85,6 +92,7 @@ public class CoursePartController {
     }
 
     @GetMapping("/{id}/availability/readable")
+    @Operation(summary = "Afficher les disponibilités lisibles", description = "Retourne les disponibilités d’un cours au format lisible.")
     public ResponseEntity<List<CoursePartAvailabilityViewDTO>> getReadableAvailability(@PathVariable Long id) {
         var cpOptional = coursePartRepository.findById(id);
         if (cpOptional.isEmpty()) return ResponseEntity.notFound().build();

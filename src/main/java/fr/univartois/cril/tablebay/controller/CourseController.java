@@ -2,6 +2,8 @@ package fr.univartois.cril.tablebay.controller;
 
 import fr.univartois.cril.tablebay.model.course.Course;
 import fr.univartois.cril.tablebay.repository.CourseRepository;
+import io.swagger.v3.oas.annotations.Operation;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +22,7 @@ public class CourseController {
 
     // Création d'un cours
     @PostMapping
+    @Operation(summary = "Créer un cours", description = "Ajoute un nouveau cours (matière) avec ses informations de base.")
     public ResponseEntity<Course> createCourse(@RequestBody Course course) {
         // Log pour vérifier la création du cours
         System.out.println("Création du cours: " + course.getName() + " avec totalHours: " + course.getTotalHours());
@@ -36,6 +39,7 @@ public class CourseController {
     // Récupérer un cours avec le professeur complet
    // Récupérer tous les cours
     @GetMapping
+    @Operation(summary = "Lister les cours", description = "Retourne la liste complète des cours créés.")
     public ResponseEntity<List<Course>> getAllCourses() {
         return ResponseEntity.ok(courseRepository.findAll());
     }

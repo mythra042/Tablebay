@@ -11,6 +11,7 @@ import fr.univartois.cril.tablebay.repository.BlockedSlotRepository;
 import fr.univartois.cril.tablebay.repository.ScheduledCoursePartRepository;
 import fr.univartois.cril.tablebay.repository.RoomRepository;
 import fr.univartois.cril.tablebay.repository.TeacherRepository;
+import io.swagger.v3.oas.annotations.Operation;
 import fr.univartois.cril.tablebay.model.solver.ScheduleViewDTO;
 
 import org.springframework.http.ResponseEntity;
@@ -41,6 +42,7 @@ public class ScheduleController {
     }
     
     @PostMapping("/generate")
+    @Operation(summary = "Générer un emploi du temps (Prends du temps)", description = "Lance la génération automatique d'un emploi du temps pour la semaine active.")
     public ResponseEntity<String> generateAndStoreSchedule() {
         List<CoursePart> courseParts = coursePartRepository.findAll();
         List<Teacher> teachers = teacherRepository.findAll();
@@ -66,6 +68,7 @@ public class ScheduleController {
 
 
     @GetMapping("/view")
+    @Operation(summary = "Afficher l'emploi du temps", description = "Retourne l'emploi du temps actuellement généré au format lisible.")
     public List<ScheduleViewDTO> getStoredSchedule() {
         List<Room> rooms = roomRepository.findAll();
         List<ScheduledCoursePart> parts = scheduledCoursePartRepository.findAll();

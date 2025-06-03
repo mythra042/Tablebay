@@ -4,6 +4,8 @@ import fr.univartois.cril.tablebay.dto.PromotionGroupDTO;
 import fr.univartois.cril.tablebay.model.group.GroupType;
 import fr.univartois.cril.tablebay.model.group.StudentGroup;
 import fr.univartois.cril.tablebay.repository.StudentGroupRepository;
+import io.swagger.v3.oas.annotations.Operation;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,16 +23,19 @@ public class StudentGroupController {
     }
 
     @PostMapping
+    @Operation(summary = "Créer un groupe étudiant", description = "Ajoute un nouveau groupe d'étudiants sans les associer à une promotion.")
     public ResponseEntity<StudentGroup> createGroup(@RequestBody StudentGroup group) {
         return ResponseEntity.ok(studentGroupRepository.save(group));
     }
 
     @GetMapping
+    @Operation(summary = "Lister les groupes étudiants", description = "Retourne tous les groupes d'étudiants enregistrés.")
     public List<StudentGroup> getAllGroups() {
         return studentGroupRepository.findAll();
     }
 
         @PostMapping("/promotion")
+        @Operation(summary = "Créer des groupes pour une promotion", description = "Génère automatiquement les groupes pour une promotion donnée.")
     public ResponseEntity<List<StudentGroup>> createPromotion(@RequestBody PromotionGroupDTO dto) {
         List<StudentGroup> createdGroups = new ArrayList<>();
 

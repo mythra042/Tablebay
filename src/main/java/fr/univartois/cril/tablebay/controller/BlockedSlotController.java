@@ -3,6 +3,8 @@ package fr.univartois.cril.tablebay.controller;
 import fr.univartois.cril.tablebay.dto.BlockedSlotViewDTO;
 import fr.univartois.cril.tablebay.model.slots.BlockedSlot;
 import fr.univartois.cril.tablebay.repository.BlockedSlotRepository;
+import io.swagger.v3.oas.annotations.Operation;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,11 +20,13 @@ public class BlockedSlotController {
     }
 
     @PostMapping
+    @Operation(summary = "Bloquer des créneaux", description = "Ajoute un ou plusieurs créneaux horaires à bloquer dans l'emploi du temps.")
     public BlockedSlot create(@RequestBody BlockedSlot blockedSlot) {
         return BlockedSlotRepository.save(blockedSlot);
     }
 
     @GetMapping
+    @Operation(summary = "Lister les créneaux bloqués", description = "Retourne tous les créneaux horaires bloqués dans la semaine active. (Jour féries,...)")
     public List<BlockedSlotViewDTO> getAllBlockedSlotsReadable() {
         return BlockedSlotRepository.findAll().stream()
             .map(slot -> {

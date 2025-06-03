@@ -12,6 +12,8 @@ import fr.univartois.cril.tablebay.repository.CourseRepository;
 import fr.univartois.cril.tablebay.repository.CoursePartRepository;
 import fr.univartois.cril.tablebay.repository.StudentGroupRepository;
 import fr.univartois.cril.tablebay.repository.WeekRepository;
+import io.swagger.v3.oas.annotations.Operation;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -38,6 +40,7 @@ public class WeeklyDistributionController {
     }
 
     @PostMapping("/{id}/weekly-distribution")
+    @Operation(summary = "Définir la répartition hebdomadaire et donc les CoursePart", description = "Spécifie combien de CM, TD, TP sont à prévoir par semaine pour un cours. (Ce qui va les créer)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setWeeklyDistribution(@PathVariable Long id,
                                        @RequestParam Long weekId,
@@ -133,7 +136,9 @@ public class WeeklyDistributionController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
     }
 
+
     @PutMapping("/{id}/groups")
+    @Operation(summary = "Affecter des groupes à un cours", description = "Modifie la liste des groupes assignés à un cours.")
     public ResponseEntity<Void> assignGroupsToCourse(@PathVariable Long id, @RequestBody List<Long> groupIds) {
         Optional<Course> optionalCourse = courseRepository.findById(id);
         if (optionalCourse.isEmpty()) {
@@ -149,6 +154,7 @@ public class WeeklyDistributionController {
     }
 
     @GetMapping("/{id}/groups")
+    @Operation(summary = "Lister les groupes d’un cours", description = "Retourne les groupes affectés à un cours.")
     public ResponseEntity<List<StudentGroup>> getGroupsForCourse(@PathVariable Long id) {
         Optional<Course> optionalCourse = courseRepository.findById(id);
         if (optionalCourse.isEmpty()) {

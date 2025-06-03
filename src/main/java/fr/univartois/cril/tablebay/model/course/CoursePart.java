@@ -19,7 +19,17 @@ public class CoursePart {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+
+    @ManyToMany
+    @JoinTable(
+        name = "parallel_course_parts",
+        joinColumns = @JoinColumn(name = "course_part_id"),
+        inverseJoinColumns = @JoinColumn(name = "parallel_id")
+    )
     private List<CoursePart> parallelCourseParts = new ArrayList<>();
+    
+
     @Enumerated(EnumType.STRING)
     private CourseType type;
 
