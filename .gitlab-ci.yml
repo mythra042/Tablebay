@@ -1,6 +1,0 @@
-sonarqube:
-    script:
-        - chmod u+x gradlew
-        - ./gradlew build -x test sonar -Dsonar.login=$SONAR_TOKEN
-    tags:
-        - java

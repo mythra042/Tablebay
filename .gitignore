@@ -1,40 +1,17 @@
-HELP.md
+# Java compilation files.
+*.class
+*.jar
+
+# Gradle compilation files.
+build
 .gradle
-build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-!**/src/main/java/fr/univartois/cril/tablebay/model/tablebay/Main.java
-### STS ###
-.apt_generated
+!gradle-wrapper.jar
+
+# Eclipse files.
+bin
 .classpath
-.factorypath
 .project
 .settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
-.vscode/
-
-### Database ###
-*.db
+# Miscellaneous.
+.DS_Store

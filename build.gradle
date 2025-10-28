@@ -1,60 +1,96 @@
 /**
- * This is the settings.gradle configuration file of TableBay.
+ * This is the build.gradle configuration file of TableBay.
  */
+
+//////////////////////////
+// Plugin Configuration //
+//////////////////////////
 
 plugins {
     id 'java'
-    id 'org.sonarqube' version '5.1.0.4882'
-    id 'org.springframework.boot' version '3.3.0'
-    id 'io.spring.dependency-management' version '1.1.5'
+    id 'jacoco'
+
+    id 'org.springframework.boot' version '3.5.7'
+    id 'io.spring.dependency-management' version '1.1.7'
+
+    id 'org.sonarqube' version '7.0.1.6134'
 }
 
-group = 'fr.univartois.cril'
+//////////////////////
+// Project Metadata //
+//////////////////////
+
+group = 'fr.cril'
 version = '0.1.0-SNAPSHOT'
+description = 'TableBay - A Timetabling Application Based on Constraint Programming'
+
+///////////////////////
+// JDK Configuration //
+///////////////////////
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
+
+///////////////////////////
+// Dependency Management //
+///////////////////////////
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'
+    // Choco Constraint Solver.
+    implementation 'org.choco-solver:choco-solver:4.10.18'
 
+    // Spring Web with Security.
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    // Spring Data JPA with Hibernate and SQLite.
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     runtimeOnly 'org.hibernate.orm:hibernate-community-dialects'
     runtimeOnly 'org.xerial:sqlite-jdbc'
-    
-    implementation 'org.modelmapper:modelmapper:3.2.2'
-    implementation 'org.choco-solver:choco-solver:4.10.18'
 
+    // Validation API with DTO support.
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+    // OpenAPI Documentation.
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13'
+
+    // Test dependencies.
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-    // Swagger pour Spring Boot 3+
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0'
-
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-
-    implementation 'org.springframework.boot:spring-boot-starter-security'
-
 }
+
+////////////////////////
+// Test Configuration //
+////////////////////////
 
 tasks.named('test') {
     useJUnitPlatform()
 }
 
+jacoco {
+    toolVersion = '0.8.13'
+}
+
+jacocoTestReport {
+    dependsOn test
+}
+
+/////////////////////////////
+// SonarQube Configuration //
+/////////////////////////////
+
 sonar {
     properties {
         property 'sonar.projectKey', 'tablebay'
-        property 'sonar.host.url', 'https://sonarqube.univ-artois.fr'
         property 'sonar.java.binaries', 'build/classes/java'
         property 'sonar.qualitygate.wait', true
     }
