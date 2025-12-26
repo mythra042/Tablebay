@@ -49,6 +49,11 @@ dependencies {
     // Spring Web with Security.
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-security'
+    
+    // JSON Web Tokens.
+	implementation("io.jsonwebtoken:jjwt-api:0.13.0")
+	implementation("io.jsonwebtoken:jjwt-impl:0.13.0")
+	implementation("io.jsonwebtoken:jjwt-jackson:0.13.0")
 
     // Spring Data JPA with Hibernate and SQLite.
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
