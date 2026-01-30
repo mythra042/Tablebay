@@ -122,7 +122,7 @@ public class RoomController {
      */
     @GetMapping("/all")
     @Operation(description = "Gives the list of all rooms managed by the application.")
-    @ApiResponse(responseCode = "200", description = "This method always succeeds.")
+    @ApiResponse(responseCode = "200", description = "This request always succeeds.")
     public List<RoomDTO> getAllRooms() {
         var rooms = roomService.findAll();
         return rooms.stream().map(roomMapper::toDTO).toList();

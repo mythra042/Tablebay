@@ -58,10 +58,10 @@ public interface RoomMapper {
     /**
      * Maps a {@link CreateRoomDTO} to a {@link Room} entity.
      *
-     * @param createRoomDto The {@link CreateRoomDTO} to map.
+     * @param createRoomDTO The {@link CreateRoomDTO} to map.
      *
      * @return The mapped {@link Room} entity.
      */
-    Room fromCreateDTO(CreateRoomDTO createRoomDto);
+    Room fromCreateDTO(CreateRoomDTO createRoomDTO);
 
 }

@@ -117,6 +117,7 @@ public class RoomService {
      * @return Whether the deletion was successful, (i.e., whether the room exists in the
      *         database before invoking this method).
      */
+    @Transactional
     public boolean delete(long id) {
         if (roomRepository.existsById(id)) {
             roomRepository.deleteById(id);
