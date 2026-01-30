@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -20,17 +20,22 @@
 
 package fr.univartois.cril.tablebay.services.user;
 
+import java.util.Optional;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import fr.univartois.cril.tablebay.entities.user.User;
 import fr.univartois.cril.tablebay.repositories.user.UserRepository;
 
 /**
  * The UserService is the service for dealing with {@link User} entities.
- * It is in particular responsible for retrieving user information upon authentication.
+ * It is in particular responsible for managing user information related to their
+ * authentication.
  *
  * @author Hugo Gibaszek
  * @author Romain Wallon
@@ -46,13 +51,38 @@ public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
 
     /**
+     * The password encoder used to encode user passwords.
+     */
+    private final PasswordEncoder passwordEncoder;
+
+    /**
      * Creates a new UserService.
      *
      * @param userRepository The user repository used to retrieve user information from
      *        the database.
+     * @param passwordEncoder The password encoder used to encode user passwords.
      */
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    /**
+     * Creates a new user in the database, if they do not exist yet.
+     * The user is considered to already exist if a user with the same name is in the
+     * database.
+     *
+     * @param user The user to create.
+     *
+     * @return The created user, or {@link Optional#empty()} if the user already exists.
+     */
+    @Transactional
+    public Optional<User> create(User user) {
+        if (userRepository.findByUsername(user.getUsername()).isEmpty()) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+            return Optional.of(userRepository.save(user));
+        }
+        return Optional.empty();
     }
 
     /*
@@ -66,6 +96,23 @@ public class UserService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException(username));
+    }
+
+    /**
+     * Deletes a user from the database.
+     *
+     * @param id The identifier of the user to delete.
+     *
+     * @return Whether the deletion was successful, (i.e., whether the user exists in the
+     *         database before invoking this method).
+     */
+    @Transactional
+    public boolean delete(long id) {
+        if (userRepository.existsById(id)) {
+            userRepository.deleteById(id);
+            return true;
+        }
+        return false;
     }
 
 }

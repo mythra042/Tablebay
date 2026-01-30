@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -22,13 +22,13 @@ package fr.univartois.cril.tablebay.dtos.user;
 
 import fr.univartois.cril.tablebay.entities.user.User;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Positive;
 
 /**
  * The UserDTO is a data transfer object for the {@link User} entity.
- * This DTO is used when retrieving user information from the client side.
+ * This DTO is used as a response when retrieving user data.
  *
- * @param id The unique identifier of the user (if set).
+ * @param id The unique identifier of the user.
  * @param username The name of the user (used for login).
  * @param teacherId The identifier of the associated teacher (if any).
  *
@@ -38,11 +38,11 @@ import jakarta.validation.constraints.PositiveOrZero;
  */
 public record UserDTO(
 
-        @PositiveOrZero long id,
+        @Positive long id,
 
         @NotBlank String username,
 
-        long teacherId) {
+        Long teacherId) {
 
     // Nothing to do: no additional logic required.
 

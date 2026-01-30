@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -22,7 +22,7 @@ package fr.univartois.cril.tablebay.entities.user;
 
 /**
  * The Permission enumeration lists the different permissions a user of the TableBay
- * application can have, depending on its role.
+ * application can have, depending on their role.
  *
  * @author Romain Wallon
  *

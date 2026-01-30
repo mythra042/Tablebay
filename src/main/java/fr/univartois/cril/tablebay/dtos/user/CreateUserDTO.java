@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -44,7 +44,7 @@ public record CreateUserDTO(
 
         @NotBlank String confirmPassword,
 
-        long teacherId) {
+        Long teacherId) {
 
     // Nothing to do: no additional logic required.
 
