@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import fr.univartois.cril.tablebay.entities.course.Room;
 import fr.univartois.cril.tablebay.repositories.course.RoomRepository;
@@ -54,14 +55,37 @@ public class RoomService {
     }
 
     /**
-     * Creates a new room in the database.
+     * Creates a new room in the database, if it does not exist yet.
+     * The room is considered to already exist if a room with the same name is in the
+     * database.
      *
      * @param room The room to create.
      *
-     * @return The created room.
+     * @return The created room, or {@link Optional#empty()} if the room already exists.
      */
-    public Room create(Room room) {
-        return roomRepository.save(room);
+    @Transactional
+    public Optional<Room> create(Room room) {
+        if (roomRepository.findByName(room.getName()).isPresent()) {
+            return Optional.empty();
+        }
+        return Optional.of(roomRepository.save(room));
+    }
+
+    /**
+     * Updates an existing room.
+     *
+     * @param room The room to update.
+     *
+     * @return Whether the room was updated (i.e., whether the room exists in the
+     *         database).
+     */
+    @Transactional
+    public boolean update(Room room) {
+        if (roomRepository.existsById(room.getId())) {
+            roomRepository.save(room);
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -78,7 +102,8 @@ public class RoomService {
      *
      * @param id The identifier of the room to retrieve.
      *
-     * @return The room with the given identifier, if it exists.
+     * @return The room with the given identifier, or {@link Optional#empty()} if it does
+     *         not exist.
      */
     public Optional<Room> findById(long id) {
         return roomRepository.findById(id);
@@ -87,16 +112,16 @@ public class RoomService {
     /**
      * Deletes a room from the database.
      *
-     * @param id The id of the room to delete.
+     * @param id The identifier of the room to delete.
      *
-     * @return Whether the deletion was successful.
+     * @return Whether the deletion was successful, (i.e., whether the room exists in the
+     *         database before invoking this method).
      */
     public boolean delete(long id) {
         if (roomRepository.existsById(id)) {
             roomRepository.deleteById(id);
             return true;
         }
-
         return false;
     }
 

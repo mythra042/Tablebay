@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -27,12 +27,12 @@ import fr.univartois.cril.tablebay.entities.course.Room;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
 
 /**
  * The RoomDTO is the data transfer object for the {@link Room} entity.
+ * This DTO is used to update existing rooms, or as a response to the user.
  *
- * @param id The unique identifier of the room (if set).
+ * @param id The unique identifier of the room.
  * @param name The name of the room.
  * @param capacity The capacity of the room (in number of students).
  * @param compatibleCourseTypes The list of course types that can be held in this room.
@@ -43,7 +43,7 @@ import jakarta.validation.constraints.PositiveOrZero;
  */
 public record RoomDTO(
 
-        @PositiveOrZero long id,
+        @Positive long id,
 
         @NotBlank String name,
 

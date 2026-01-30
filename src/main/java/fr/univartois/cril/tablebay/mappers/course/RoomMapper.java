@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -22,12 +22,13 @@ package fr.univartois.cril.tablebay.mappers.course;
 
 import org.mapstruct.Mapper;
 
+import fr.univartois.cril.tablebay.dtos.course.CreateRoomDTO;
 import fr.univartois.cril.tablebay.dtos.course.RoomDTO;
 import fr.univartois.cril.tablebay.entities.course.Room;
 
 /**
  * The RoomMapper is the mapper interface mapping together {@link Room} instances and
- * {@link RoomDTO} instances.
+ * {@link CreateRoomDTO} or {@link RoomDTO} instances.
  *
  * @author Romain Wallon
  *
@@ -53,5 +54,14 @@ public interface RoomMapper {
      * @return The mapped {@link Room} entity.
      */
     Room fromDTO(RoomDTO roomDto);
+
+    /**
+     * Maps a {@link CreateRoomDTO} to a {@link Room} entity.
+     *
+     * @param createRoomDto The {@link CreateRoomDTO} to map.
+     *
+     * @return The mapped {@link Room} entity.
+     */
+    Room fromCreateDTO(CreateRoomDTO createRoomDto);
 
 }

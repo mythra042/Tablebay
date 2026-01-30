@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -21,6 +21,7 @@
 package fr.univartois.cril.tablebay.repositories.course;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -41,7 +42,17 @@ import fr.univartois.cril.tablebay.entities.course.Room;
 public interface RoomRepository extends JpaRepository<Room, Long> {
 
     /**
-     * Retrieves the room in which a group of students with the given size can attend a
+     * Retrieves the room with the given name.
+     *
+     * @param name The name of the room to retrieve.
+     *
+     * @return The room with the given name, or {@link Optional#empty()} if no such room
+     *         exists.
+     */
+    Optional<Room> findByName(String name);
+
+    /**
+     * Retrieves the rooms in which a group of students with the given size can attend a
      * course of the given type.
      *
      * @param size The size of the group of students.
