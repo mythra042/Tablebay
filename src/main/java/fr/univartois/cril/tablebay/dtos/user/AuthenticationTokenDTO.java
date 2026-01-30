@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -24,13 +24,13 @@ package fr.univartois.cril.tablebay.dtos.user;
  * The AuthenticationTokenDTO is the data transfer object for the
  * {@link AuthenticationTokenDTO} entity.
  *
- * @param tokenString The token string identifying the user.
+ * @param token The token string identifying the user.
  *
  * @author Romain Wallon
  *
  * @version 0.1.0
  */
-public record AuthenticationTokenDTO(String tokenString) {
+public record AuthenticationTokenDTO(String token) {
 
     // Nothing to do: no additional logic required.
 
