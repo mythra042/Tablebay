@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import fr.univartois.cril.tablebay.entities.teacher.Teacher;
 import fr.univartois.cril.tablebay.repositories.teacher.TeacherRepository;
@@ -54,14 +55,21 @@ public class TeacherService {
     }
 
     /**
-     * Creates a new teacher in the database.
+     * Creates a new teacher in the database, if they do not exist yet.
+     * The teacher is considered to already exist if a teacher with the same e-mail is in
+     * the database.
      *
      * @param teacher The teacher to create.
      *
-     * @return The created teacher.
+     * @return The created teacher, or {@link Optional#empty()} if the teacher already
+     *         exists.
      */
-    public Teacher create(Teacher teacher) {
-        return teacherRepository.save(teacher);
+    @Transactional
+    public Optional<Teacher> create(Teacher teacher) {
+        if (teacherRepository.findByEmail(teacher.getEmail()).isEmpty()) {
+            return Optional.of(teacherRepository.save(teacher));
+        }
+        return Optional.empty();
     }
 
     /**
@@ -74,11 +82,11 @@ public class TeacherService {
     }
 
     /**
-     * Retrieves a teacher by its identifier.
+     * Retrieves a teacher by their identifier.
      *
      * @param id The identifier of the teacher to retrieve.
      *
-     * @return The teacher with the given identifier, if it exists.
+     * @return The teacher with the given identifier, if they exist.
      */
     public Optional<Teacher> findById(long id) {
         return teacherRepository.findById(id);
@@ -91,12 +99,12 @@ public class TeacherService {
      *
      * @return Whether the deletion was successful.
      */
+    @Transactional
     public boolean delete(long id) {
         if (teacherRepository.existsById(id)) {
             teacherRepository.deleteById(id);
             return true;
         }
-
         return false;
     }
 

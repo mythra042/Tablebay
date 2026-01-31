@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -23,12 +23,13 @@ package fr.univartois.cril.tablebay.dtos.teacher;
 import fr.univartois.cril.tablebay.entities.teacher.Teacher;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Positive;
 
 /**
- * The TeacherDTO is the data transfer object for the {@link Teacher} entity.
+ * The TeacherDTO is a data transfer object for the {@link Teacher} entity.
+ * This DTO is used as a response when retrieving teacher data.
  *
- * @param id The unique identifier of the teacher (if set).
+ * @param id The unique identifier of the teacher.
  * @param firstName The first name of the teacher.
  * @param lastName The last name of the teacher.
  * @param email The e-mail address of the teacher.
@@ -39,7 +40,7 @@ import jakarta.validation.constraints.PositiveOrZero;
  */
 public record TeacherDTO(
 
-        @PositiveOrZero long id,
+        @Positive long id,
 
         @NotBlank String firstName,
 

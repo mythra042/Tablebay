@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -22,6 +22,7 @@ package fr.univartois.cril.tablebay.mappers.teacher;
 
 import org.mapstruct.Mapper;
 
+import fr.univartois.cril.tablebay.dtos.teacher.CreateTeacherDTO;
 import fr.univartois.cril.tablebay.dtos.teacher.TeacherDTO;
 import fr.univartois.cril.tablebay.entities.teacher.Teacher;
 
@@ -53,5 +54,14 @@ public interface TeacherMapper {
      * @return The mapped {@link Teacher} entity.
      */
     Teacher fromDTO(TeacherDTO teacherDTO);
+
+    /**
+     * Maps a {@link CreateTeacherDTO} to a {@link Teacher} entity.
+     *
+     * @param createTeacherDTO The {@link CreateTeacherDTO} to map.
+     *
+     * @return The mapped {@link Teacher} entity.
+     */
+    Teacher fromCreateDTO(CreateTeacherDTO createTeacherDTO);
 
 }

@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -20,6 +20,8 @@
 
 package fr.univartois.cril.tablebay.repositories.teacher;
 
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import fr.univartois.cril.tablebay.entities.teacher.Teacher;
@@ -35,6 +37,14 @@ import fr.univartois.cril.tablebay.entities.teacher.Teacher;
  */
 public interface TeacherRepository extends JpaRepository<Teacher, Long> {
 
-    // Nothing to do: inherited methods are sufficient.
+    /**
+     * Retrieves a teacher by their e-mail.
+     *
+     * @param email The e-mail of the teacher to retrieve.
+     *
+     * @return The teacher with the given e-mail, or {@link Optional#empty()} if no such
+     *         teacher exists.
+     */
+    Optional<Teacher> findByEmail(String email);
 
 }

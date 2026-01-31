@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -22,6 +22,7 @@ package fr.univartois.cril.tablebay.entities.teacher;
 
 import java.util.Objects;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -50,16 +51,19 @@ public class Teacher {
     /**
      * The first name of this teacher.
      */
+    @Column(name = "firstname", nullable = false)
     private String firstName;
 
     /**
      * The last name of this teacher.
      */
+    @Column(name = "lastname", nullable = false)
     private String lastName;
 
     /**
      * The email address of this teacher.
      */
+    @Column(unique = true, nullable = false)
     private String email;
 
     /**
@@ -125,6 +129,15 @@ public class Teacher {
         this.email = email;
     }
 
+    /**
+     * Gives the email address of this teacher.
+     *
+     * @return The email address of this teacher.
+     */
+    public String getEmail() {
+        return email;
+    }
+
     /*
      * (non-Javadoc)
      *
@@ -151,15 +164,6 @@ public class Teacher {
         }
 
         return false;
-    }
-
-    /**
-     * Gives the email address of this teacher.
-     *
-     * @return The email address of this teacher.
-     */
-    public String getEmail() {
-        return email;
     }
 
     /*
