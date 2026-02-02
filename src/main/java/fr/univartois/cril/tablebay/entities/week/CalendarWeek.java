@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -72,9 +72,15 @@ public class CalendarWeek {
      * @param startDate The start date of the week (Monday).
      *
      * @return The created CalendarWeek instance.
+     *
+     * @throws IllegalArgumentException If {@code startDate} is not a Monday.
      */
     public static CalendarWeek startingAt(LocalDate startDate) {
-        CalendarWeek week = new CalendarWeek();
+        if (startDate.getDayOfWeek() != DayOfWeek.MONDAY) {
+            throw new IllegalArgumentException("First day of week must be Monday");
+        }
+
+        var week = new CalendarWeek();
         week.setStartDate(startDate);
         return week;
     }
@@ -88,8 +94,8 @@ public class CalendarWeek {
      * @return The created CalendarWeek instance.
      */
     public static CalendarWeek fromNumber(int weekNumber, int year) {
-        CalendarWeek week = new CalendarWeek();
-        LocalDate startDate = LocalDate.of(year, 1, 1)
+        var week = new CalendarWeek();
+        var startDate = LocalDate.of(year, 1, 1)
                 .with(IsoFields.WEEK_OF_WEEK_BASED_YEAR, weekNumber)
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         week.setStartDate(startDate);

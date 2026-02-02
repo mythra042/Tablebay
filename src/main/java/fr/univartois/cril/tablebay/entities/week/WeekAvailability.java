@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -67,12 +67,11 @@ public class WeekAvailability {
      *
      * @return A new WeekAvailability instance with all its slots set to
      *         {@link Availability#AVAILABLE} on week days and all slots set to
-     *         {@link Availability#UNAVAILABLE} on weekends.
+     *         {@link Availability#UNAVAILABLE} on weekend days.
      */
     public static WeekAvailability newRegularWeek(int nbSlots) {
-        WeekAvailability week = new WeekAvailability();
-
-        for (DayOfWeek day : DayOfWeek.values()) {
+        var week = new WeekAvailability();
+        for (var day : DayOfWeek.values()) {
             if (day.compareTo(DayOfWeek.SATURDAY) < 0) {
                 week.weekDays.put(day, DayAvailability.newRegularDay(nbSlots));
 
@@ -80,7 +79,6 @@ public class WeekAvailability {
                 week.weekDays.put(day, DayAvailability.newVacationDay(nbSlots));
             }
         }
-
         return week;
     }
 
@@ -94,12 +92,10 @@ public class WeekAvailability {
      *         {@link Availability#UNAVAILABLE}.
      */
     public static WeekAvailability newVacationWeek(int nbSlots) {
-        WeekAvailability week = new WeekAvailability();
-
-        for (DayOfWeek day : DayOfWeek.values()) {
+        var week = new WeekAvailability();
+        for (var day : DayOfWeek.values()) {
             week.weekDays.put(day, DayAvailability.newVacationDay(nbSlots));
         }
-
         return week;
     }
 
@@ -123,15 +119,6 @@ public class WeekAvailability {
     }
 
     /**
-     * Gives the number of slots on which courses may be scheduled each day of this week.
-     *
-     * @return The number of slots per day.
-     */
-    public int getSlotsPerDay() {
-        return get(DayOfWeek.MONDAY).length();
-    }
-
-    /**
      * Gives the DayAvailability for a specific day of this week.
      *
      * @param day The day of the week to retrieve the availability for.
@@ -143,6 +130,30 @@ public class WeekAvailability {
     }
 
     /**
+     * Gives the number of slots on which courses may be scheduled each day of this week.
+     *
+     * @return The number of slots per day.
+     */
+    public int getSlotsPerDay() {
+        return get(DayOfWeek.MONDAY).length();
+    }
+
+    /**
+     * Counts the number of time slots that are not {@link Availability#UNAVAILABLE}.
+     * This includes {@link Availability#AVAILABLE}, and any other availability state
+     * except {@link Availability#UNAVAILABLE}.
+     *
+     * @return The number of potentially available time slots for this week.
+     */
+    public int countPossibleSlots() {
+        int count = 0;
+        for (var availability : weekDays.values()) {
+            count += availability.countPossibleSlots();
+        }
+        return count;
+    }
+
+    /**
      * Copies the availability data of this week to another WeekAvailability instance.
      * All availability data of each day is copied from this instance to the target
      * instance.
@@ -150,8 +161,8 @@ public class WeekAvailability {
      * @param other The target WeekAvailability to copy data to.
      */
     public void copyTo(WeekAvailability other) {
-        for (DayOfWeek day : DayOfWeek.values()) {
-            this.weekDays.get(day).copyTo(other.weekDays.get(day));
+        for (var day : DayOfWeek.values()) {
+            weekDays.get(day).copyTo(other.weekDays.get(day));
         }
     }
 
@@ -162,24 +173,9 @@ public class WeekAvailability {
      * @return A new WeekAvailability instance that is a duplicate of this one.
      */
     public WeekAvailability duplicate() {
-        WeekAvailability copy = newRegularWeek(weekDays.get(DayOfWeek.MONDAY).length());
-        this.copyTo(copy);
+        var copy = newRegularWeek(getSlotsPerDay());
+        copyTo(copy);
         return copy;
-    }
-
-    /**
-     * Counts the number of time slots that are not {@link Availability#UNAVAILABLE}.
-     * This includes {@link Availability#AVAILABLE} and any other availability states
-     * except {@link Availability#UNAVAILABLE}.
-     *
-     * @return The number of potentially available time slots for this week.
-     */
-    public int countPossibleSlots() {
-        int count = 0;
-        for (DayAvailability availability : weekDays.values()) {
-            count += availability.countPossibleSlots();
-        }
-        return count;
     }
 
 }

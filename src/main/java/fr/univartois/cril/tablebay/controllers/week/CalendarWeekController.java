@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -20,15 +20,19 @@
 
 package fr.univartois.cril.tablebay.controllers.week;
 
+import java.time.LocalDate;
 import java.util.List;
 
-import org.mapstruct.factory.Mappers;
+import org.hibernate.validator.constraints.Range;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,10 +40,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 import fr.univartois.cril.tablebay.dtos.week.CalendarWeekDTO;
 import fr.univartois.cril.tablebay.entities.week.CalendarWeek;
+import fr.univartois.cril.tablebay.entities.week.WeekAvailability;
 import fr.univartois.cril.tablebay.mappers.week.CalendarWeekMapper;
 import fr.univartois.cril.tablebay.services.week.CalendarWeekService;
 import io.swagger.v3.oas.annotations.Operation;
-import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.validation.constraints.Min;
 
 /**
  * The CalendarWeekController is a REST controller that exposes the management of calendar
@@ -50,6 +57,7 @@ import jakarta.validation.Valid;
  *
  * @version 0.1.0
  */
+@Validated
 @RestController
 @RequestMapping("/api/week")
 public class CalendarWeekController {
@@ -62,71 +70,93 @@ public class CalendarWeekController {
     /**
      * The mapper for calendar weeks.
      */
-    private final CalendarWeekMapper mapper = Mappers.getMapper(CalendarWeekMapper.class);
+    private final CalendarWeekMapper mapper;
+
+    /**
+     * The number of time slots per day.
+     * It is configured for the whole application.
+     */
+    @Value("${app.schedule.nbSlots}")
+    private int nbSlots;
 
     /**
      * Creates a new CalendarWeekController.
      *
      * @param calendarWeekService The service managing calendar weeks.
+     * @param mapper The mapper for calendar weeks.
      */
-    public CalendarWeekController(CalendarWeekService calendarWeekService) {
+    public CalendarWeekController(CalendarWeekService calendarWeekService,
+            CalendarWeekMapper mapper) {
         this.calendarWeekService = calendarWeekService;
-    }
-
-    /**
-     * Gives the list of all calendar weeks.
-     *
-     * @return The list of all calendar weeks.
-     */
-    @GetMapping("/all")
-    @Operation(description = "Gives the list of all calendar weeks managed by the application.")
-    public List<CalendarWeekDTO> getAllWeeks() {
-        List<CalendarWeek> weeks = calendarWeekService.findAll();
-        return weeks.stream().map(mapper::toDTO).toList();
-    }
-
-    /**
-     * Gives the list of all calendar weeks of a given year.
-     *
-     * @param year The year to get the weeks from.
-     *
-     * @return The list of all calendar weeks of the year.
-     */
-    @GetMapping("/all-in-year/{year}")
-    @Operation(description = "Gives the list of all calendar weeks managed by the application for the given year.")
-    public List<CalendarWeekDTO> getAllWeeksInYear(@PathVariable int year) {
-        List<CalendarWeek> weeks = calendarWeekService.findAllInYear(year);
-        return weeks.stream().map(mapper::toDTO).toList();
-    }
-
-    /**
-     * Gives the list of all calendar weeks of a given academic year.
-     *
-     * @param year The academic year to get the weeks from.
-     *
-     * @return The list of all calendar weeks of the academic year.
-     */
-    @GetMapping("/all-in-academic-year/{year}")
-    @Operation(description = "Gives the list of all calendar weeks managed by the application for the given academic year.")
-    public List<CalendarWeekDTO> getAllWeeksInAcademicYear(@PathVariable int year) {
-        List<CalendarWeek> weeks = calendarWeekService.findAllInAcademicYear(year);
-        return weeks.stream().map(mapper::toDTO).toList();
+        this.mapper = mapper;
     }
 
     /**
      * Creates a new week.
      *
-     * @param week The week to create.
+     * @param startDate The starting date of the week to create.
      *
      * @return The created week.
      */
-    @PostMapping
+    @PostMapping("/starting-on/{startDate}")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(description = "Creates a new calendar week in the application, based on its starting date.")
+    @ApiResponse(responseCode = "201", description = "The week has been successfully created.")
+    @ApiResponse(responseCode = "400", description = "The start date is ill formed.")
+    @ApiResponse(responseCode = "409", description = "The week already exists.")
+    public CalendarWeekDTO createWeek(
+            @PathVariable
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            @Parameter(description = "The date on which the week starts.", example = "2026-01-05", required = true)
+            LocalDate startDate) {
+        var week = CalendarWeek.startingAt(startDate);
+        week.setBaseAvailability(WeekAvailability.newRegularWeek(nbSlots));
+        var createdWeek = calendarWeekService.createWeek(week);
+
+        if (createdWeek.isPresent()) {
+            // The week has indeed been created.
+            return mapper.toDTO(createdWeek.get());
+        }
+
+        // The week already exists.
+        throw new ResponseStatusException(HttpStatus.CONFLICT);
+    }
+
+    /**
+     * Creates a new week.
+     *
+     * @param year The year of the week to create.
+     * @param weekIndex The index of the week to create in the year.
+     *
+     * @return The created week.
+     */
+    @PostMapping("/year/{year}/week/{weekIndex}")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(description = "Creates a new calendar week in the application.")
-    public CalendarWeekDTO createWeek(@Valid @RequestBody CalendarWeekDTO week) {
-        CalendarWeek weekEntity = mapper.fromDTO(week);
-        CalendarWeek createdWeek = calendarWeekService.create(weekEntity);
-        return mapper.toDTO(createdWeek);
+    @ApiResponse(responseCode = "201", description = "The week has been successfully created.")
+    @ApiResponse(responseCode = "400", description = "The start date is ill formed.")
+    @ApiResponse(responseCode = "409", description = "The week already exists.")
+    public CalendarWeekDTO createWeek(
+            @PathVariable
+            @Min(2026)
+            @Parameter(description = "The year of the week to create.", example = "2026", required = true)
+            int year,
+
+            @PathVariable
+            @Range(min = 1, max = 53)
+            @Parameter(description = "The week index of the week to create.", example = "2", required = true)
+            int weekIndex) {
+        var week = CalendarWeek.fromNumber(weekIndex, year);
+        week.setBaseAvailability(WeekAvailability.newRegularWeek(nbSlots));
+        var createdWeek = calendarWeekService.createWeek(week);
+
+        if (createdWeek.isPresent()) {
+            // The week has indeed been created.
+            return mapper.toDTO(createdWeek.get());
+        }
+
+        // The week already exists.
+        throw new ResponseStatusException(HttpStatus.CONFLICT);
     }
 
     /**
@@ -135,9 +165,15 @@ public class CalendarWeekController {
      *
      * @param id The identifier of the week to lock.
      */
-    @PostMapping("/{id}/lock")
+    @PatchMapping("/{id}/lock")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(description = "Locks a calendar week to prevent further modifications.")
-    public void lockWeek(@PathVariable long id) {
+    @ApiResponse(responseCode = "204", description = "The week has been successfully locked.")
+    @ApiResponse(responseCode = "404", description = "The week does not exist.")
+    public void lockWeek(
+            @PathVariable
+            @Parameter(description = "The identifier of the week to lock.", example = "2", required = true)
+            long id) {
         if (!calendarWeekService.setLocked(id, true)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
@@ -150,12 +186,70 @@ public class CalendarWeekController {
      *
      * @param id The identifier of the week to unlock.
      */
-    @PostMapping("/{id}/unlock")
+    @PatchMapping("/{id}/unlock")
     @Operation(description = "Unlocks a calendar week to allow modifications.")
-    public void unlockWeek(@PathVariable long id) {
+    @ApiResponse(responseCode = "204", description = "The week has been successfully unlocked.")
+    @ApiResponse(responseCode = "404", description = "The week does not exist.")
+    public void unlockWeek(
+            @PathVariable
+            @Parameter(description = "The identifier of the week to unlock.", example = "2", required = true)
+            long id) {
         if (!calendarWeekService.setLocked(id, false)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+    }
+
+    /**
+     * Gives the list of all calendar weeks.
+     *
+     * @return The list of all calendar weeks.
+     */
+    @GetMapping("/all")
+    @Operation(description = "Gives the list of all calendar weeks managed by the application.")
+    @ApiResponse(responseCode = "200", description = "This request always succeeds.")
+    public List<CalendarWeekDTO> getAllWeeks() {
+        var weeks = calendarWeekService.findAll();
+        return weeks.stream().map(mapper::toDTO).toList();
+    }
+
+    /**
+     * Gives the list of all calendar weeks of a given year.
+     *
+     * @param year The year to get the weeks from.
+     *
+     * @return The list of all calendar weeks of the year.
+     */
+    @GetMapping("/all-in-year/{year}")
+    @Operation(description = "Gives the list of all calendar weeks managed by the application for the given year.")
+    @ApiResponse(responseCode = "200", description = "The weeks have been retrieved.")
+    @ApiResponse(responseCode = "400", description = "The year is ill formed.")
+    public List<CalendarWeekDTO> getAllWeeksInYear(
+            @PathVariable
+            @Min(2026)
+            @Parameter(description = "The year of the weeks to get.", example = "2026", required = true)
+            int year) {
+        var weeks = calendarWeekService.findAllInYear(year);
+        return weeks.stream().map(mapper::toDTO).toList();
+    }
+
+    /**
+     * Gives the list of all calendar weeks of a given academic year.
+     *
+     * @param startYear The starting year of the academic year to get the weeks from.
+     *
+     * @return The list of all calendar weeks of the academic year.
+     */
+    @GetMapping("/all-in-academic-year/{startYear}")
+    @Operation(description = "Gives the list of all calendar weeks managed by the application for the given academic year.")
+    @ApiResponse(responseCode = "200", description = "The weeks have been retrieved.")
+    @ApiResponse(responseCode = "400", description = "The year is ill formed.")
+    public List<CalendarWeekDTO> getAllWeeksInAcademicYear(
+            @PathVariable
+            @Min(2026)
+            @Parameter(description = "The year of the weeks to get.", example = "2026", required = true)
+            int startYear) {
+        var weeks = calendarWeekService.findAllInAcademicYear(startYear);
+        return weeks.stream().map(mapper::toDTO).toList();
     }
 
     /**
@@ -164,8 +258,14 @@ public class CalendarWeekController {
      * @param id The identifier of the week to delete.
      */
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(description = "Deletes a calendar week from the application.")
-    public void deleteWeek(@PathVariable long id) {
+    @ApiResponse(responseCode = "204", description = "The week has been successfully deleted.")
+    @ApiResponse(responseCode = "404", description = "The week does not exist.")
+    public void deleteWeek(
+            @PathVariable
+            @Parameter(description = "The identifier of the week to delete.", example = "2", required = true)
+            long id) {
         if (!calendarWeekService.delete(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }

@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -91,18 +91,27 @@ public class DayAvailability {
      *         {@link Availability#UNAVAILABLE}.
      */
     public static DayAvailability newVacationDay(int nbSlots) {
-        DayAvailability day = new DayAvailability(nbSlots);
+        var day = new DayAvailability(nbSlots);
         day.setAllAvailabilities(Availability.UNAVAILABLE);
         return day;
     }
 
     /**
-     * Sets all the time slots of this day to the specified availability status.
+     * Sets the availabilities of this day.
      *
-     * @param availability The availability status to apply to all slots.
+     * @param availabilities The availabilities to set.
      */
-    public void setAllAvailabilities(Availability availability) {
-        Arrays.fill(availabilities, availability);
+    public void setAvailabilities(Availability[] availabilities) {
+        this.availabilities = availabilities;
+    }
+
+    /**
+     * Gives the availabilities of this day.
+     *
+     * @return The availabilities of this day.
+     */
+    public Availability[] getAvailabilities() {
+        return availabilities;
     }
 
     /**
@@ -127,12 +136,12 @@ public class DayAvailability {
     }
 
     /**
-     * Copies the availability data of this day to another DayAvailability instance.
+     * Sets all the time slots of this day to the specified availability status.
      *
-     * @param other The target DayAvailability to copy data to.
+     * @param availability The availability status to apply to all slots.
      */
-    public void copyTo(DayAvailability other) {
-        System.arraycopy(availabilities, 0, other.availabilities, 0, availabilities.length);
+    public void setAllAvailabilities(Availability availability) {
+        Arrays.fill(availabilities, availability);
     }
 
     /**
@@ -146,7 +155,7 @@ public class DayAvailability {
 
     /**
      * Counts the number of time slots that are not {@link Availability#UNAVAILABLE}.
-     * This includes {@link Availability#AVAILABLE} and any other availability states
+     * This includes {@link Availability#AVAILABLE}, and any other availability state
      * except {@link Availability#UNAVAILABLE}.
      *
      * @return The number of potentially available time slots for this day.
@@ -159,6 +168,15 @@ public class DayAvailability {
             }
         }
         return count;
+    }
+
+    /**
+     * Copies the availability data of this day to another DayAvailability instance.
+     *
+     * @param other The target DayAvailability to copy data to.
+     */
+    public void copyTo(DayAvailability other) {
+        System.arraycopy(availabilities, 0, other.availabilities, 0, availabilities.length);
     }
 
     /*

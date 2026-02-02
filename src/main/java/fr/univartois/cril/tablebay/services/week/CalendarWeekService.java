@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import fr.univartois.cril.tablebay.entities.week.CalendarWeek;
 import fr.univartois.cril.tablebay.repositories.week.CalendarWeekRepository;
@@ -55,14 +56,21 @@ public class CalendarWeekService {
     }
 
     /**
-     * Creates a new calendar week in the database.
+     * Creates a new calendar week in the database, if it does not exist yet.
+     * The week is considered to already exist if a week with the same starting date is in
+     * the database.
      *
      * @param week The calendar week to create.
      *
-     * @return The created calendar week.
+     * @return The created calendar week, or {@link Optional#empty()} if the week already
+     *         exists.
      */
-    public CalendarWeek create(CalendarWeek week) {
-        return calendarWeekRepository.save(week);
+    @Transactional
+    public Optional<CalendarWeek> createWeek(CalendarWeek week) {
+        if (calendarWeekRepository.findByStartDate(week.getStartDate()).isPresent()) {
+            return Optional.empty();
+        }
+        return Optional.of(calendarWeekRepository.save(week));
     }
 
     /**
@@ -74,14 +82,12 @@ public class CalendarWeekService {
      * @return Whether the update was successful.
      */
     public boolean setLocked(long id, boolean locked) {
-        Optional<CalendarWeek> optionalWeek = calendarWeekRepository.findById(id);
-
+        var optionalWeek = calendarWeekRepository.findById(id);
         if (optionalWeek.isPresent()) {
-            CalendarWeek week = optionalWeek.get();
+            var week = optionalWeek.get();
             week.setLocked(locked);
             return true;
         }
-
         return false;
     }
 
@@ -152,12 +158,12 @@ public class CalendarWeekService {
      *
      * @return Whether the deletion was successful.
      */
+    @Transactional
     public boolean delete(long id) {
         if (calendarWeekRepository.existsById(id)) {
             calendarWeekRepository.deleteById(id);
             return true;
         }
-
         return false;
     }
 

@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -63,7 +63,7 @@ public interface CalendarWeekRepository extends JpaRepository<CalendarWeek, Long
      * @param startDate The date after which the weeks should start.
      * @param endDate The date before which the weeks should start.
      *
-     * @return The weeks starting after {@code baseDate}.
+     * @return The weeks starting between {@code startDate} and {@code endDate}.
      */
     List<CalendarWeek> findByStartDateBetween(LocalDate startDate, LocalDate endDate);
 

@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -26,7 +26,7 @@ import fr.univartois.cril.tablebay.dtos.week.CalendarWeekDTO;
 import fr.univartois.cril.tablebay.entities.week.CalendarWeek;
 
 /**
- * The CalendarWeek is the mapper interface mapping together {@link CalendarWeek}
+ * The CalendarWeekMapper is the mapper interface mapping together {@link CalendarWeek}
  * instances and {@link CalendarWeekDTO} instances.
  *
  * @author Romain Wallon
@@ -48,10 +48,10 @@ public interface CalendarWeekMapper {
     /**
      * Maps a {@link CalendarWeekDTO} to a {@link CalendarWeek} entity.
      *
-     * @param weekDto The {@link CalendarWeekDTO} to map.
+     * @param weekDTO The {@link CalendarWeekDTO} to map.
      *
      * @return The mapped {@link CalendarWeek} entity.
      */
-    CalendarWeek fromDTO(CalendarWeekDTO weekDto);
+    CalendarWeek fromDTO(CalendarWeekDTO weekDTO);
 
 }

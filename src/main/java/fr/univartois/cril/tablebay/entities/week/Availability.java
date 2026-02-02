@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -54,7 +54,7 @@ public enum Availability {
     /**
      * Gives the most constrained availability between {@code this} and {@code other}.
      *
-     * @param other The other availability to compare with.
+     * @param other The other availability to compare this one with.
      *
      * @return The most constrained availability.
      */

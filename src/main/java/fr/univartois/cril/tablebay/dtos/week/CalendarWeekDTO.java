@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -25,12 +25,12 @@ import java.time.LocalDate;
 import fr.univartois.cril.tablebay.entities.week.CalendarWeek;
 import fr.univartois.cril.tablebay.entities.week.WeekAvailability;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Positive;
 
 /**
  * The CalendarWeekDTO is the data transfer object for the {@link CalendarWeek} entity.
  *
- * @param id The unique identifier of the week (if set).
+ * @param id The unique identifier of the week.
  * @param startDate The start date of the week (Monday).
  * @param baseAvailability The base availability for the week, based on the institution's
  *        calendar.
@@ -42,7 +42,7 @@ import jakarta.validation.constraints.PositiveOrZero;
  */
 public record CalendarWeekDTO(
 
-        @PositiveOrZero long id,
+        @Positive long id,
 
         @NotNull LocalDate startDate,
 
