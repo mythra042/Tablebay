@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -35,10 +35,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import fr.univartois.cril.tablebay.dtos.course.CourseDTO;
-import fr.univartois.cril.tablebay.entities.course.Course;
 import fr.univartois.cril.tablebay.mappers.course.CourseMapper;
 import fr.univartois.cril.tablebay.services.course.CourseService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 
 /**
@@ -73,18 +74,6 @@ public class CourseController {
     }
 
     /**
-     * Gives the list of all courses.
-     *
-     * @return The list of all courses.
-     */
-    @GetMapping("/all")
-    @Operation(description = "Gives the list of all courses managed by the application.")
-    public List<CourseDTO> getAllCourses() {
-        List<Course> courses = courseService.findAll();
-        return courses.stream().map(mapper::toDTO).toList();
-    }
-
-    /**
      * Creates a new course.
      *
      * @param course The course to create.
@@ -94,10 +83,25 @@ public class CourseController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(description = "Creates a new course in the application.")
+    @ApiResponse(responseCode = "201", description = "The course has been succesfully created.")
+    @ApiResponse(responseCode = "400", description = "The course is ill formed.")
     public CourseDTO createCourse(@Valid @RequestBody CourseDTO course) {
-        Course courseEntity = mapper.fromDTO(course);
-        Course createdCourse = courseService.create(courseEntity);
+        var courseEntity = mapper.fromDTO(course);
+        var createdCourse = courseService.create(courseEntity);
         return mapper.toDTO(createdCourse);
+    }
+
+    /**
+     * Gives the list of all courses.
+     *
+     * @return The list of all courses.
+     */
+    @GetMapping("/all")
+    @Operation(description = "Gives the list of all courses managed by the application.")
+    @ApiResponse(responseCode = "200", description = "This request always succeeds.")
+    public List<CourseDTO> getAllCourses() {
+        var courses = courseService.findAll();
+        return courses.stream().map(mapper::toDTO).toList();
     }
 
     /**
@@ -106,8 +110,14 @@ public class CourseController {
      * @param id The identifier of the course to delete.
      */
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(description = "Deletes a course from the application.")
-    public void deleteCourse(@PathVariable long id) {
+    @ApiResponse(responseCode = "204", description = "The course has been deleted.")
+    @ApiResponse(responseCode = "404", description = "The course does not exist.")
+    public void deleteGroup(
+            @PathVariable
+            @Parameter(description = "The identifier of the course to delete.", example = "2", required = true)
+            long id) {
         if (!courseService.delete(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }

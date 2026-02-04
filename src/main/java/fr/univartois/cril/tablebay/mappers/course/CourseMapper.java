@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -25,12 +25,13 @@ import org.mapstruct.Mapping;
 
 import fr.univartois.cril.tablebay.dtos.course.CourseDTO;
 import fr.univartois.cril.tablebay.dtos.course.CourseNameDTO;
+import fr.univartois.cril.tablebay.dtos.course.CreateCourseDTO;
 import fr.univartois.cril.tablebay.entities.course.Course;
 import fr.univartois.cril.tablebay.mappers.teacher.TeacherIdMapper;
 
 /**
  * The CourseMapper is the mapper interface mapping together {@link Course} instances and
- * {@link CourseDTO} or {@link CourseNameDTO} instances.
+ * {@link CourseDTO}, {@link CourseNameDTO} or {@link CreateCourseDTO} instances.
  *
  * @author Romain Wallon
  *
@@ -52,12 +53,12 @@ public interface CourseMapper {
     /**
      * Maps a {@link CourseDTO} to a {@link Course} entity.
      *
-     * @param courseDto The {@link CourseDTO} to map.
+     * @param courseDTO The {@link CourseDTO} to map.
      *
      * @return The mapped {@link Course} entity.
      */
     @Mapping(target = "leader", source = "leaderId")
-    Course fromDTO(CourseDTO courseDto);
+    Course fromDTO(CourseDTO courseDTO);
 
     /**
      * Maps a {@link Course} entity to a {@link CourseNameDTO}.
@@ -69,14 +70,13 @@ public interface CourseMapper {
     CourseNameDTO toNameDTO(Course course);
 
     /**
-     * Maps a {@link CourseNameDTO} to a {@link Course} entity.
+     * Maps a {@link CreateCourseDTO} to a {@link Course} entity.
      *
-     * @param courseDto The {@link CourseNameDTO} to map.
+     * @param createCourseDTO The {@link CreateCourseDTO} to map.
      *
      * @return The mapped {@link Course} entity.
      */
-    @Mapping(target = "leader", ignore = true)
-    @Mapping(target = "totalHours", ignore = true)
-    Course fromNameDTO(CourseNameDTO courseDto);
+    @Mapping(target = "leaderId", source = "leader")
+    Course fromCreateDTO(CreateCourseDTO createCourseDTO);
 
 }

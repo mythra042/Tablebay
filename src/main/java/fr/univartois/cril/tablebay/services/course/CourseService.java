@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import fr.univartois.cril.tablebay.entities.course.Course;
 import fr.univartois.cril.tablebay.repositories.course.CourseRepository;
@@ -78,7 +79,8 @@ public class CourseService {
      *
      * @param id The identifier of the course to retrieve.
      *
-     * @return The course with the given identifier, if it exists.
+     * @return The course with the given identifier, or {@link Optional#empty()} if it
+     *         does not exist.
      */
     public Optional<Course> findById(long id) {
         return courseRepository.findById(id);
@@ -91,12 +93,12 @@ public class CourseService {
      *
      * @return Whether the deletion was successful.
      */
+    @Transactional
     public boolean delete(long id) {
         if (courseRepository.existsById(id)) {
             courseRepository.deleteById(id);
             return true;
         }
-
         return false;
     }
 

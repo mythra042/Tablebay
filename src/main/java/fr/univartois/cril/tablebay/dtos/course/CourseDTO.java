@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -23,12 +23,12 @@ package fr.univartois.cril.tablebay.dtos.course;
 import fr.univartois.cril.tablebay.entities.course.Course;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
 
 /**
- * The CourseDTO is the data transfer object for the {@link Course} entity.
+ * The CourseDTO is a data transfer object for the {@link Course} entity.
+ * It is used as a response to the user.
  *
- * @param id The unique identifier of the course (if set).
+ * @param id The unique identifier of the course.
  * @param name The name of the course.
  * @param totalHours The total number of hours for the course.
  * @param leaderId The identifier of the teacher responsible for the course.
@@ -39,13 +39,13 @@ import jakarta.validation.constraints.PositiveOrZero;
  */
 public record CourseDTO(
 
-        @PositiveOrZero long id,
+        @Positive long id,
 
         @NotBlank String name,
 
         @Positive int totalHours,
 
-        long leaderId) {
+        @Positive long leaderId) {
 
     // Nothing to do: no additional logic required.
 
