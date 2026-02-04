@@ -40,6 +40,7 @@ import fr.univartois.cril.tablebay.services.teacher.TeacherService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 /**
@@ -53,6 +54,7 @@ import jakarta.validation.Valid;
  */
 @RestController
 @RequestMapping("/api/teacher")
+@Tag(name = "Teachers", description = "Manages the teachers of the courses that can be scheduled.")
 public class TeacherController {
 
     /**

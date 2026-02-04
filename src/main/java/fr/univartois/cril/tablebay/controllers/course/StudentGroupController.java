@@ -33,12 +33,14 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import fr.univartois.cril.tablebay.dtos.course.CreateStudentGroupDTO;
 import fr.univartois.cril.tablebay.dtos.course.StudentGroupDTO;
 import fr.univartois.cril.tablebay.mappers.course.StudentGroupMapper;
 import fr.univartois.cril.tablebay.services.course.StudentGroupService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 /**
@@ -52,6 +54,7 @@ import jakarta.validation.Valid;
  */
 @RestController
 @RequestMapping("/api/group")
+@Tag(name = "Student Groups", description = "Manages the student groups attending the courses that can be scheduled.")
 public class StudentGroupController {
 
     /**
@@ -88,8 +91,8 @@ public class StudentGroupController {
     @Operation(description = "Creates a new group in the application.")
     @ApiResponse(responseCode = "201", description = "The group has been succesfully created.")
     @ApiResponse(responseCode = "400", description = "The group is ill formed.")
-    public StudentGroupDTO createGroup(@Valid @RequestBody StudentGroupDTO group) {
-        var groupEntity = mapper.fromDTO(group);
+    public StudentGroupDTO createGroup(@Valid @RequestBody CreateStudentGroupDTO group) {
+        var groupEntity = mapper.fromCreateDTO(group);
         var createdGroup = studentGroupService.create(groupEntity);
         return mapper.toDTO(createdGroup);
     }

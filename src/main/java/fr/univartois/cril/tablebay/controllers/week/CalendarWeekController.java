@@ -46,6 +46,7 @@ import fr.univartois.cril.tablebay.services.week.CalendarWeekService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Min;
 
 /**
@@ -60,6 +61,7 @@ import jakarta.validation.constraints.Min;
 @Validated
 @RestController
 @RequestMapping("/api/week")
+@Tag(name = "Weeks", description = "Manages the weeks in which courses are scheduled.")
 public class CalendarWeekController {
 
     /**
@@ -138,7 +140,7 @@ public class CalendarWeekController {
     @ApiResponse(responseCode = "409", description = "The week already exists.")
     public CalendarWeekDTO createWeek(
             @PathVariable
-            @Min(2026)
+            @Min(2000)
             @Parameter(description = "The year of the week to create.", example = "2026", required = true)
             int year,
 

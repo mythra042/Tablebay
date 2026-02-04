@@ -142,7 +142,7 @@ public class StudentGroup {
      *
      * @param type The course type to set.
      */
-    public void setType(CourseType type) {
+    public void setCourseType(CourseType type) {
         this.courseType = type;
     }
 
@@ -151,7 +151,7 @@ public class StudentGroup {
      *
      * @return The course type of this group.
      */
-    public CourseType getType() {
+    public CourseType getCourseType() {
         return courseType;
     }
 

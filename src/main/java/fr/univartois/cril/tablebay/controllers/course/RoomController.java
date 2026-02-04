@@ -41,6 +41,7 @@ import fr.univartois.cril.tablebay.services.course.RoomService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 /**
@@ -53,6 +54,7 @@ import jakarta.validation.Valid;
  */
 @RestController
 @RequestMapping("/api/room")
+@Tag(name = "Rooms", description = "Manages the rooms in which the courses can be scheduled.")
 public class RoomController {
 
     /**

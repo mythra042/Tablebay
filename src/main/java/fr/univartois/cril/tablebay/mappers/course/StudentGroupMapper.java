@@ -45,7 +45,6 @@ public interface StudentGroupMapper {
      *
      * @return The mapped {@link StudentGroupDTO}.
      */
-    @Mapping(target = "courseType", ignore = true)
     StudentGroupDTO toDTO(StudentGroup studentGroup);
 
     /**
@@ -58,7 +57,6 @@ public interface StudentGroupMapper {
     @Mapping(target = "allSubgroups", ignore = true)
     @Mapping(target = "parentGroup", ignore = true)
     @Mapping(target = "subgroups", ignore = true)
-    @Mapping(target = "type", ignore = true)
     StudentGroup fromDTO(StudentGroupDTO studentGroupDTO);
 
     /**
@@ -72,7 +70,6 @@ public interface StudentGroupMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "parentGroup", source = "parent")
     @Mapping(target = "subgroups", ignore = true)
-    @Mapping(target = "type", ignore = true)
     StudentGroup fromCreateDTO(CreateStudentGroupDTO createStudentGroupDTO);
 
 }
