@@ -39,6 +39,7 @@ import fr.univartois.cril.tablebay.dtos.course.RoomDTO;
 import fr.univartois.cril.tablebay.mappers.course.RoomMapper;
 import fr.univartois.cril.tablebay.services.course.RoomService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 
@@ -139,7 +140,10 @@ public class RoomController {
     @ApiResponse(responseCode = "204", description = "The room has been succesfully deleted.")
     @ApiResponse(responseCode = "400", description = "The identifier is not a valid integer.")
     @ApiResponse(responseCode = "404", description = "No room with the given identifier exists.")
-    public void deleteRoom(@PathVariable long id) {
+    public void deleteRoom(
+            @PathVariable
+            @Parameter(description = "The identifier of the room to delete.", example = "2", required = true)
+            long id) {
         if (!roomService.delete(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }

@@ -38,6 +38,7 @@ import fr.univartois.cril.tablebay.dtos.teacher.TeacherDTO;
 import fr.univartois.cril.tablebay.mappers.teacher.TeacherMapper;
 import fr.univartois.cril.tablebay.services.teacher.TeacherService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 
@@ -121,7 +122,10 @@ public class TeacherController {
     @ApiResponse(responseCode = "204", description = "The teacher has been succesfully deleted.")
     @ApiResponse(responseCode = "400", description = "The identifier is not a valid integer.")
     @ApiResponse(responseCode = "404", description = "No teacher with the given identifier exists.")
-    public void deleteTeacher(@PathVariable long id) {
+    public void deleteTeacher(
+            @PathVariable
+            @Parameter(description = "The identifier of the teacher to delete.", example = "2", required = true)
+            long id) {
         if (!teacherService.delete(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
