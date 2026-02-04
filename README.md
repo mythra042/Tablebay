@@ -10,8 +10,21 @@ single platform.
 
 ## Running the application
 
-To run the application, execute the following command from the application
-directory:
+To run **TableBay**, you must first export several environment variables to
+configure the application:
+
+```bash
+export TABLEBAY_SLOTS_PER_DAY=6
+export TABLEBAY_ADMIN_USERNAME=admin
+export TABLEBAY_ADMIN_PASSWORD=admin
+```
+
+Additionnally, you can also modify the `application.yml` file to change the
+default configuration of the application, located in the `src/main/resources`
+directory.
+
+Then, execute the following command from the application directory to start
+the server:
 
 ```bash
 ./gradlew bootRun
