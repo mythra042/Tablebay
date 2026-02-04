@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -18,7 +18,7 @@
  * If not, see http://www.gnu.org/licenses.
  */
 
-package fr.univartois.cril.tablebay.authentication;
+package fr.univartois.cril.tablebay.services.user;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
@@ -40,15 +40,15 @@ import jakarta.servlet.http.HttpServletResponse;
 public class LogoutService implements LogoutHandler {
 
     /**
-     * The authentication repository used to retrieve tokens from the database.
+     * The authentication token repository used to retrieve tokens from the database.
      */
     private AuthenticationTokenRepository authenticationTokenRepository;
 
     /**
      * Creates a new LogoutService.
      *
-     * @param authenticationTokenRepository The authentication repository used to retrieve
-     *        tokens from the database.
+     * @param authenticationTokenRepository The authentication token repository used to
+     *        retrieve tokens from the database.
      */
     public LogoutService(AuthenticationTokenRepository authenticationTokenRepository) {
         this.authenticationTokenRepository = authenticationTokenRepository;
@@ -63,8 +63,7 @@ public class LogoutService implements LogoutHandler {
      * org.springframework.security.core.Authentication)
      */
     @Override
-    public void logout(HttpServletRequest request,
-            HttpServletResponse response, Authentication authentication) {
+    public void logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
         // Retrieving the user's token.
         var authHeader = request.getHeader("Authorization");
         if ((authHeader == null) || (!authHeader.startsWith("Bearer "))) {

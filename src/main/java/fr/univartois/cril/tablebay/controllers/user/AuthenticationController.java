@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -20,34 +20,31 @@
 
 package fr.univartois.cril.tablebay.controllers.user;
 
-import org.mapstruct.factory.Mappers;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import fr.univartois.cril.tablebay.authentication.AuthenticationService;
 import fr.univartois.cril.tablebay.authentication.JwtService;
 import fr.univartois.cril.tablebay.dtos.user.AuthenticationTokenDTO;
-import fr.univartois.cril.tablebay.dtos.user.CreateUserDTO;
 import fr.univartois.cril.tablebay.dtos.user.LogInUserDTO;
-import fr.univartois.cril.tablebay.mappers.user.UserMapper;
+import fr.univartois.cril.tablebay.services.user.AuthenticationService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 
 /**
- * The AuthenticationController is a REST controller that allows users to register or to
- * log into the TableBay application.
+ * The AuthenticationController is a REST controller that allows users to log into the
+ * TableBay application.
  *
  * @author Romain Wallon
  *
  * @version 0.1.0
  */
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 public class AuthenticationController {
 
     /**
@@ -59,11 +56,6 @@ public class AuthenticationController {
      * The service managing JSON Web Tokens.
      */
     private JwtService jwtService;
-
-    /**
-     * The mapper for users.
-     */
-    private UserMapper mapper = Mappers.getMapper(UserMapper.class);
 
     /**
      * Creates a new AuthenticationController.
@@ -78,43 +70,22 @@ public class AuthenticationController {
     }
 
     /**
-     * Registers and authenticates a new user in the application.
-     *
-     * @param newUser The user to create.
-     *
-     * @return The token the user will use to authenticate oneself.
-     */
-    @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    @Operation(description = "Registers and authenticates a new user in the application.")
-    public AuthenticationTokenDTO register(@Valid @RequestBody CreateUserDTO newUser) {
-        // Registering the user.
-        var user = mapper.fromCreateDTO(newUser);
-        user = authenticationService.register(user);
-
-        // Authenticating the new user.
-        authenticationService.authenticate(user);
-        var tokenString = jwtService.generateToken(user);
-        return new AuthenticationTokenDTO(tokenString);
-    }
-
-    /**
      * Logs a user into the application.
      *
      * @param credentials The credentials used by the user to log in.
      *
-     * @return The token the user will use to authenticate oneself.
+     * @return The token the user will use to authenticate oneself in future requests.
      */
     @PostMapping("/login")
-    @Operation(description = "Registers a new user in the application.")
+    @Operation(description = "Logs a user into the application.")
+    @ApiResponse(responseCode = "200", description = "The user has been successfully logged in.")
+    @ApiResponse(responseCode = "403", description = "Authentication failed for some reason.")
     public AuthenticationTokenDTO authenticate(@Valid @RequestBody LogInUserDTO credentials) {
-        var user = authenticationService.authenticate(credentials.username(), credentials.password());
-
+        var user = authenticationService.authenticate(credentials);
         if (user.isPresent()) {
             var tokenString = jwtService.generateToken(user.get());
             return new AuthenticationTokenDTO(tokenString);
         }
-
         throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
 
