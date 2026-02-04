@@ -1,0 +1,30 @@
+####################################
+# TABLEBAY TEST CONFIGURATION FILE #
+####################################
+
+# Main application settings.
+spring:
+  application:
+    name: tablebay
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+# Custom application settings.
+app:
+  schedule:
+    nbSlots: ${TABLEBAY_SLOTS_PER_DAY}
+  admin:
+    username: ${TABLEBAY_ADMIN_USERNAME}
+    password: ${TABLEBAY_ADMIN_PASSWORD}
+
+# Security settings.
+security:
+  jwt:
+    secret-key: 01ea08d18e51aa61675c76bc4a46213107046aa9c022095ce62e7e950a54591f
+    expiration-time: 36000000
