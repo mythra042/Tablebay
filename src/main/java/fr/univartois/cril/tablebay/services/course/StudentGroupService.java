@@ -1,6 +1,6 @@
 /*
  * TableBay - A Timetabling Application Based on Constraint Programming.
- * Copyright (c) 2024-2025 - CRIL, Univ Artois & CNRS.
+ * Copyright (c) 2024-2026 - CRIL, Univ Artois & CNRS.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify
@@ -46,7 +46,7 @@ public class StudentGroupService {
     private final StudentGroupRepository studentGroupRepository;
 
     /**
-     * Creates a new StudentGroupRepository.
+     * Creates a new StudentGroupService.
      *
      * @param studentGroupRepository The student group repository used to retrieve student
      *        group information from the database.
@@ -121,12 +121,12 @@ public class StudentGroupService {
      *
      * @return Whether the deletion was successful.
      */
+    @Transactional
     public boolean delete(long id) {
         if (studentGroupRepository.existsById(id)) {
             studentGroupRepository.deleteById(id);
             return true;
         }
-
         return false;
     }
 
