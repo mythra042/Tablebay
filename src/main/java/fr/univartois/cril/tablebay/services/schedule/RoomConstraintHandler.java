@@ -34,7 +34,7 @@ import fr.univartois.cril.tablebay.entities.course.CoursePartConstraints;
 import fr.univartois.cril.tablebay.entities.course.Room;
 
 /**
- * The RoomConstraintHandler manages the constraints applying to the rooms assigned to the
+ * The RoomConstraintHandler manages the constraints applied to the rooms assigned to the
  * scheduled courses.
  *
  * @author Romain Wallon

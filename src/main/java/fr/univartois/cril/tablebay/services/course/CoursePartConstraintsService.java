@@ -21,6 +21,7 @@
 package fr.univartois.cril.tablebay.services.course;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -74,6 +75,17 @@ public class CoursePartConstraintsService {
      */
     public List<CoursePartConstraints> findAll() {
         return coursePartConstraintsRepository.findAll();
+    }
+
+    /**
+     * Retrieves the course part constraints with the given identifier.
+     *
+     * @param id The identifier to find the constraints for.of the constraints;
+     *
+     * @return The course part constraints with the given identifier.
+     */
+    public Optional<CoursePartConstraints> findById(long id) {
+        return coursePartConstraintsRepository.findById(id);
     }
 
     /**

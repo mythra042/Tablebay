@@ -13,5 +13,9 @@ bin
 .project
 .settings
 
+# Execution files.
+*.db
+requests
+
 # Miscellaneous.
 .DS_Store

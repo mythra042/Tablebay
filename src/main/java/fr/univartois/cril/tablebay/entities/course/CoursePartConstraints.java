@@ -90,7 +90,7 @@ public class CoursePartConstraints {
      * The course parts to schedule in parallel with the course part.
      */
     @ManyToMany(fetch = FetchType.EAGER)
-    private List<CoursePart> parallelParts = new ArrayList<>();
+    private List<CoursePartConstraints> parallelParts = new ArrayList<>();
 
     /**
      * The rooms in which the course part can be scheduled.
@@ -233,7 +233,7 @@ public class CoursePartConstraints {
      *
      * @param parallelParts The parallel course parts to set.
      */
-    public void setParallelParts(List<CoursePart> parallelParts) {
+    public void setParallelParts(List<CoursePartConstraints> parallelParts) {
         this.parallelParts = parallelParts;
     }
 
@@ -243,7 +243,7 @@ public class CoursePartConstraints {
      *
      * @param other The course part to add.
      */
-    public void addParallelPart(CoursePart other) {
+    public void addParallelPart(CoursePartConstraints other) {
         if (!this.parallelParts.contains(other)) {
             this.parallelParts.add(other);
         }
@@ -255,7 +255,7 @@ public class CoursePartConstraints {
      *
      * @param other The course part to remove.
      */
-    public void removeParallelPart(CoursePart other) {
+    public void removeParallelPart(CoursePartConstraints other) {
         this.parallelParts.remove(other);
     }
 
@@ -264,7 +264,7 @@ public class CoursePartConstraints {
      *
      * @return The parallel course parts.
      */
-    public List<CoursePart> getParallelParts() {
+    public List<CoursePartConstraints> getParallelParts() {
         return parallelParts;
     }
 

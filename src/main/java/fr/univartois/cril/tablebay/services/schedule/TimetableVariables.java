@@ -23,6 +23,7 @@ import java.util.stream.Stream;
 
 import org.chocosolver.solver.variables.IntVar;
 
+import fr.univartois.cril.tablebay.entities.course.CoursePartConstraints;
 import fr.univartois.cril.tablebay.entities.course.StudentGroup;
 import fr.univartois.cril.tablebay.entities.teacher.Teacher;
 import fr.univartois.cril.tablebay.entities.week.CalendarWeek;
@@ -36,6 +37,8 @@ import fr.univartois.cril.tablebay.entities.week.CalendarWeek;
  *        assigned rooms for each group.
  * @param teacherVariables The variables representing the scheduled courses for each
  *        teacher.
+ * @param courseIndexVariables The variables representing the indices of the slots on
+ *        which courses are scheduled.
  *
  * @author Romain Wallon
  *
@@ -44,7 +47,8 @@ import fr.univartois.cril.tablebay.entities.week.CalendarWeek;
 public record TimetableVariables(
         CalendarWeek week,
         Map<StudentGroup, Map<DayOfWeek, IntVar[][]>> courseVariables,
-        Map<Teacher, Map<DayOfWeek, IntVar[]>> teacherVariables) {
+        Map<Teacher, Map<DayOfWeek, IntVar[]>> teacherVariables,
+        Map<StudentGroup, Map<Integer, IntVar>> courseIndexVariables) {
 
     /**
      * Gives an {@link Iterable} view of all the course variables defined in the model.
@@ -62,6 +66,41 @@ public record TimetableVariables(
     }
 
     /**
+     * Gives the array of all the course variables defined in the model for a given group.
+     *
+     * @param group The group to get the course variables of.
+     *
+     * @return All course variables defined in the model for the group.
+     */
+    public IntVar[] allCourseVariables(StudentGroup group) {
+        return courseVariables.get(group).values().stream()
+                .flatMap(Stream::of)
+                .map(v -> v[0])
+                .toArray(IntVar[]::new);
+    }
+
+    /**
+     * Gives the array of variables representing the courses scheduled on the given day at
+     * the given slot.
+     *
+     * @param day The day of the scheduled courses.
+     * @param slot The slot of the scheduled courses.
+     *
+     * @return The array of the courses
+     */
+    public IntVar[] courses(DayOfWeek day, int slot) {
+        int index = 0;
+        IntVar[] courses = new IntVar[courseVariables.size()];
+
+        for (var course : courseVariables.values()) {
+            courses[index] = course.get(day)[slot][0];
+            index++;
+        }
+
+        return courses;
+    }
+
+    /**
      * Gives the array of variables representing the rooms assigned to the courses
      * scheduled on the given day at the given slot.
      *
@@ -76,9 +115,37 @@ public record TimetableVariables(
 
         for (var course : courseVariables.values()) {
             rooms[index] = course.get(day)[slot][1];
+            index++;
         }
 
         return rooms;
+    }
+
+    /**
+     * Gives the variable representing the course taught by a teacher on a given day at a
+     * given slot.
+     *
+     * @param teacher The teacher to get the course of.
+     * @param day The day of the scheduled course.
+     * @param slot The slot of the scheduled course.
+     *
+     * @return The variable representing the course.
+     */
+    public IntVar teacherCourse(Teacher teacher, DayOfWeek day, int slot) {
+        return teacherVariables.get(teacher).get(day)[slot];
+    }
+
+    /**
+     * Gives the variable representing the index of the slot on which a course has been
+     * scheduled for a given course.
+     *
+     * @param group The group of the variable to get.
+     * @param coursePart The course part to get the index of.
+     *
+     * @return The variable representing the course index.
+     */
+    public IntVar courseIndex(StudentGroup group, CoursePartConstraints coursePart) {
+        return courseIndexVariables.get(group).get(coursePart.getId().intValue());
     }
 
 }
