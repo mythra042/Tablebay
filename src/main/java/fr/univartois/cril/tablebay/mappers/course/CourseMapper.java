@@ -76,7 +76,8 @@ public interface CourseMapper {
      *
      * @return The mapped {@link Course} entity.
      */
-    @Mapping(target = "leaderId", source = "leader")
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "leader", source = "leaderId")
     Course fromCreateDTO(CreateCourseDTO createCourseDTO);
 
 }

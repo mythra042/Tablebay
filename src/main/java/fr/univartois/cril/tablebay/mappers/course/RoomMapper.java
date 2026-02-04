@@ -21,6 +21,7 @@
 package fr.univartois.cril.tablebay.mappers.course;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import fr.univartois.cril.tablebay.dtos.course.CreateRoomDTO;
 import fr.univartois.cril.tablebay.dtos.course.RoomDTO;
@@ -62,6 +63,7 @@ public interface RoomMapper {
      *
      * @return The mapped {@link Room} entity.
      */
+    @Mapping(target = "id", ignore = true)
     Room fromCreateDTO(CreateRoomDTO createRoomDTO);
 
 }

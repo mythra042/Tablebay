@@ -21,6 +21,7 @@
 package fr.univartois.cril.tablebay.mappers.teacher;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import fr.univartois.cril.tablebay.dtos.teacher.CreateTeacherDTO;
 import fr.univartois.cril.tablebay.dtos.teacher.TeacherDTO;
@@ -62,6 +63,7 @@ public interface TeacherMapper {
      *
      * @return The mapped {@link Teacher} entity.
      */
+    @Mapping(target = "id", ignore = true)
     Teacher fromCreateDTO(CreateTeacherDTO createTeacherDTO);
 
 }

@@ -45,6 +45,7 @@ public interface StudentGroupMapper {
      *
      * @return The mapped {@link StudentGroupDTO}.
      */
+    @Mapping(target = "courseType", ignore = true)
     StudentGroupDTO toDTO(StudentGroup studentGroup);
 
     /**
@@ -68,6 +69,7 @@ public interface StudentGroupMapper {
      * @return The mapped {@link StudentGroup} entity.
      */
     @Mapping(target = "allSubgroups", ignore = true)
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "parentGroup", source = "parent")
     @Mapping(target = "subgroups", ignore = true)
     @Mapping(target = "type", ignore = true)
